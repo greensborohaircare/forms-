@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ChairLedger salon tracker</title>
+<meta name="claude:search" content="A salon business tracker with a sign-in page. Stylists and salon owners log each week's rent, service sales, retail sales, guests, pre-bookings and hours, and see totals by week, month, quarter and year, a current versus past year comparison, a team list and a dashboard. Plum header rows, green totals and lavender calculated columns, on a dark top bar. Also called a KPI tracker, booth rent tracker or salon numbers sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131c);--ink:light-dark(#231d2b,#f0ebf5);--mut:light-dark(#665d70,#b0a6bb);--plum:light-dark(#54237f,#5f2d8c);--line:light-dark(#2b2433,#4a4056);--soft:light-dark(#f5f2f8,#221c2a);--calc:light-dark(#e4dff8,#322a4a);--tot:light-dark(#b9d5a5,#2f4a2b);--bar:#1e1a23;--act:light-dark(#2b66a8,#7db4ee);--btn:#2b66a8;--neg:light-dark(#b3001b,#ff9c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.08;margin:0 0 14px;font-weight:700;text-wrap:balance}h2{font-size:clamp(21px,4vw,27px);line-height:1.15;margin:30px 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #e3a52b;outline-offset:2px}
+.btn{background:var(--btn);color:#fff;border:0;border-radius:6px;min-height:44px;padding:9px 18px;font-weight:600}.btn.alt{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--mut)}.btn.red{background:#a8152b}.btn:disabled{opacity:.6;cursor:default}
+.lnk{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--act);font-weight:600;text-align:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:block;font-weight:600;font-size:15px}label.f small{font-weight:400;color:var(--mut);font-size:13px}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:9px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);font-size:16px;font-weight:400}
+.f [aria-invalid=true]{border:2px solid var(--neg)}.err{color:var(--neg);font-weight:600;margin:0}.err:empty{display:none}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#gate{min-height:100vh;min-height:100dvh;background:#3a1560;display:grid;place-items:center;padding:24px 14px}
+.mirror{width:min(100%,440px);background:#1e1a23;border-radius:26px;padding:34px;position:relative}
+.bulbs{position:absolute;inset:0;pointer-events:none}.bulbs i{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff3cf;box-shadow:0 0 14px 4px #ffcf6b99}
+.glass{background:var(--bg);border-radius:10px;padding:26px 20px 18px}
+.brand{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:800;font-size:28px;letter-spacing:-.02em}
+.glass h1{font-size:22px;text-align:center;margin:16px 0 14px;font-weight:600}.glass form{display:grid;gap:14px}.glass .btn{width:100%;min-height:50px}
+.pw{position:relative;display:block}.pw input{padding-inline-end:70px}.pw button{position:absolute;inset-inline-end:2px;bottom:1px;min-height:44px;padding:0 12px}
+.gl{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:8px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:#54237f}
+</style>
+<section id="gate"><div class="mirror"><div class="bulbs" aria-hidden="true"></div><div class="glass">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="9" fill="#54237f"/><path d="M8 9h22v7H8z" fill="#ffcf6b"/><path d="M8 16h3v13H8zM13 16h2.4v13H13zM17.4 16h2.4v13h-2.4zM21.800 16h2.400v13h-2.400zM26.200 16H30v13h-3.800z" fill="#fff"/></svg>ChairLedger</div>
+<h1 id="gt">Log in</h1><form id="gf" novalidate></form><div class="gl" id="gl"></div>
+</div></div></section>
+
+<style>
+#top{background:var(--bar);color:#ddd6e4;position:sticky;top:0;z-index:9}
+.tb{max-width:1240px;margin:auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.tb b{font-size:19px;margin-inline-end:auto}#burger{background:none;border:1px solid #5b5264;border-radius:6px;width:48px;height:44px;display:grid;place-items:center}
+#yr{min-height:44px;border-radius:6px;border:0;background:#fff;color:#231d2b;padding:0 12px;width:120px;font-size:16px}
+#nav{flex-basis:100%;display:none;padding-bottom:8px}#nav.open{display:grid}
+#nav button{background:none;border:0;color:#c9c0d2;text-align:start;min-height:44px;padding:8px 2px}#nav button[aria-current]{color:#fff;font-weight:700}
+@media(min-width:1080px){#burger{display:none}#nav{flex-basis:auto;display:flex!important;gap:2px;padding:0;order:0}#nav button{padding:8px 9px;font-size:15px}.tb b{margin-inline-end:8px}#yr{margin-inline-start:auto}}
+#main{max-width:1240px;margin:auto;padding:24px 16px 60px}
+.note{background:var(--soft);border-radius:8px;padding:12px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
+.tw{overflow:auto;max-height:min(74vh,900px);border:1px solid var(--line);overscroll-behavior-x:contain}
+.tw table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tw th,.tw td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap;background:var(--bg)}
+.tw thead{position:sticky;top:0;z-index:3}.tw thead tr.h th{background:var(--plum);color:#fff;font-weight:700}
+.tw th:first-child{position:sticky;left:0;z-index:2;font-weight:700}.tw.big th:first-child{position:static}
+@media(max-width:700px){.tw th:first-child{white-space:normal;width:122px;min-width:122px;max-width:122px;padding-inline:6px;line-height:1.25}}
+.tw td.c{background:var(--calc)}.tw tr.t>*{background:var(--tot);font-weight:700}.tw td.n{color:var(--neg)}
+.tw tr.q td{text-align:left;font-weight:700;background:var(--soft)}.tw tr.q span{position:sticky;left:12px}
+.tw .d{background:none;border:0;padding:0 2px;min-height:30px;color:var(--act);font-weight:700}
+@media(pointer:coarse){.tw .d{min-height:38px}}
+.team{list-style:none;padding:0;margin:16px 0;border-top:1px solid var(--mut)}.team li{border-bottom:1px solid var(--mut);padding:10px 0;display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}.team div{flex:1 1 220px}.team div button{padding:0;min-height:32px;font-size:18px}
+.form{display:grid;gap:14px;max-width:460px}
+footer{border-top:1px solid var(--soft);padding:16px;text-align:center;color:var(--mut);font-size:14px}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#150c1fb8}
+dialog form{padding:20px;display:grid;gap:14px}dialog h2{margin:0}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.pv{background:var(--calc);border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:14px;margin:0}.pv div{display:flex;justify-content:space-between;gap:6px}.pv dd{margin:0;font-weight:700}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e1a23;color:#fff;border:1px solid #6d6279;padding:12px 18px;border-radius:8px;z-index:99;width:max-content;max-width:calc(100vw - 32px)}#toast:empty{display:none}
+</style>
+<div id="app" hidden>
+<header id="top"><div class="tb"><b>ChairLedger</b>
+<select id="yr" aria-label="Tracker year"></select>
+<button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="18" stroke="#fff" stroke-width="2.500" aria-hidden="true"><path d="M1 2h22M1 9h22M1 16h22"/></svg></button>
+<nav id="nav"></nav></div></header>
+<main id="main"></main><footer id="foot"></footer></div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'), NOW=new Date(), THIS=NOW.getFullYear();
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const us=s=>{const[y,m,d]=s.split('-');return +m+'/'+ +d+'/'+y};
+const MON='January February March April May June July August September October November December'.split(' ');
+const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){localStorage.setItem(k,v)},del(k){try{localStorage.removeItem(k)}catch{}}};
+
+/* ---------- numbers ---------- */
+const RAW=[['rent','Weekly rent','$'],['svc','Gross service dollars','$'],['retail','Gross retail dollars','$'],['guests','Total guests','n'],['nu','New guests','n'],['pre','Guests pre-booked','n'],['php','P.H.P. (hours available)','n'],['rhp','R.H.P. (hours booked)','n']];
+const div=(a,b)=>b?a/b:null;
+const COL=[
+ ['rent','Rent','$'],['svc','Gross Service Dollars','$'],['as','Avg. Service Ticket','$',r=>div(r.svc,r.guests)],
+ ['retail','Gross Retail Dollars','$'],['ar','Avg. Retail Ticket','$',r=>div(r.retail,r.guests)],['pr','% Retail to Service','%',r=>div(r.retail,r.svc)],
+ ['tot','Total Gross Dollars','$',r=>r.svc+r.retail],['guests','# Total Guests','n'],['nu','# New Guests','n'],['pre','# Guests Pre-booked','n'],
+ ['pp','% Guests Pre-booked','%',r=>div(r.pre,r.guests)],['php','P.H.P.','n'],['rhp','R.H.P.','n'],['pt','% Time Booked','%',r=>div(r.rhp,r.php)]];
+const zero=()=>Object.fromEntries(RAW.map(r=>[r[0],0]));
+const add=l=>l.reduce((a,r)=>{for(const k in a)a[k]+=+r[k]||0;return a},zero());
+const has=r=>!!r&&RAW.some(([k])=>+r[k]);
+const full=r=>Object.fromEntries(COL.map(([k,,,f])=>[k,f?f(r):+r[k]||0]));
+const mean=l=>{const o={};for(const[k]of COL){const v=l.map(x=>x[k]).filter(x=>x!=null);o[k]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}return o};
+const nf=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=(v,t,sign)=>{if(v==null||!isFinite(v))return'–';if(t=='%')v*=100;const a=nf.format(Math.abs(v)),z=a=='0.00';
+ return(z?'':v<0?'−':sign?'+':'')+(t=='$'?'$':'')+a+(t=='%'?'%':'')};
+const cells=(o,cols,mode)=>cols.map(([k,,t,f])=>{const v=o?.[k];return`<td class="${f&&!mode?'c':''}${mode=='d'&&v<-.000049?' n':''}">${o?fmt(v,mode=='p'?'%':t,mode=='d'):'–'}</td>`}).join('');
+const diff=(a,b)=>a&&b?Object.fromEntries(Object.keys(a).map(k=>[k,a[k]==null||b[k]==null?null:a[k]-b[k]])):null;
+const pct=(a,b)=>a&&b?Object.fromEntries(Object.keys(a).map(k=>[k,a[k]==null||!b[k]?null:(a[k]-b[k])/b[k]])):null;
+const pcols=c=>c.map(([k,l,,f])=>[k,l,'%',f]);
+const chg=(lab,a,b,c)=>`<tr class="t"><th scope="row">${lab} $ Results +/−</th>${cells(diff(a,b),c,'d')}</tr><tr class="t"><th scope="row">${lab} % Results +/−</th>${cells(pct(a,b),pcols(c),'d')}</tr>`;
+const wk={};
+/* Weeks end on Saturday, plus an extra row when a month ends midweek, so months add up exactly. */
+const weeks=y=>wk[y]??=(()=>{const o=[];for(const d=new Date(y,0,1);d.getFullYear()==y;d.setDate(d.getDate()+1)){const n=new Date(d);n.setDate(n.getDate()+1);if(d.getDay()==6||n.getMonth()!=d.getMonth())o.push(iso(d))}return o})();
+
+/* ---------- storage: the page's private database, or this browser when hosted elsewhere ---------- */
+const S={account:null,members:{},books:{},years:{}},LISTS=['members','books','years'];
+const deep=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])?deep(o[k]&&typeof o[k]=='object'?o[k]:{},b[k]):b[k];return o};
+let store,cloud=false,dl=null,ready={};
+const localStore=()=>{const rd=k=>{try{return JSON.parse(LS.get('chairledger.'+k))||null}catch{return null}},wr=(k,v)=>LS.set('chairledger.'+k,JSON.stringify(v)),cb={};
+ const put=(l,f)=>{const o=rd(l)||{};f(o);wr(l,o);cb[l]?.(o)};
+ return{account:async()=>rd('account'),saveAccount:async a=>wr('account',a),watch(l,f){cb[l]=f;f(rd(l)||{})},
+ merge:async(l,id,p)=>put(l,o=>o[id]=deep(o[id]||{},p)),set:async(l,id,v)=>put(l,o=>o[id]=v),del:async(l,id)=>put(l,o=>delete o[id])}};
+const cloudStore=(db,uid)=>{const base='data/users/'+uid,acc=db.doc(base+'/account'),col=l=>db.collection(base+'/lists/'+l),q={};
+ const line=(k,f)=>{const p=(q[k]||Promise.resolve()).catch(()=>{}).then(f);q[k]=p;return p};
+ const retry=async f=>{try{return await f()}catch(e){if(e?.code!='unavailable')throw e;await new Promise(r=>setTimeout(r,500+Math.random()*700));return f()}};
+ return{async account(){const s=await retry(()=>acc.get());if(!s.exists&&s.metadata?.fromCache)throw{code:'unavailable'};return s.exists?s.data():null},
+ saveAccount:a=>line('a',()=>retry(()=>acc.set(a))),
+ watch(l,f){col(l).onSnapshot(s=>{if(!s.metadata.fromCache)ready[l]=true;f(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))},()=>{ready[l]='dead';say('The connection to your saved data closed. Reopen this page before adding more.')})},
+ merge:(l,id,p)=>line(l+id,()=>retry(async()=>{const r=col(l).doc(id),s=await r.get();if(s.exists)return r.update(p);if(s.metadata?.fromCache)throw{code:'unavailable'};return r.set(p)})),
+ set:(l,id,v)=>line(l+id,()=>retry(()=>col(l).doc(id).set(v))),del:(l,id)=>line(l+id,()=>retry(()=>col(l).doc(id).delete()))}};
+const why=e=>e?.code=='invalid_argument'?'You can view this page but not save on it. Ask its owner to share it with you as an Editor.':e?.code=='quota_exceeded'?'Storage is full, so this was not saved.':e?.code=='slow'?'Saving is taking too long. Check your connection, then try again.':'That did not save. Check your connection and try again.';
+const timed=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'slow'}),20000))]);
+let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',5000)};
+
+/* ---------- sign in ---------- */
+const b64=u=>btoa(String.fromCharCode(...u)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hash=async(p,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:un(salt),iterations:200000,hash:'SHA-256'},k,256)))};
+const newPass=async p=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await hash(p,salt),sid:b64(crypto.getRandomValues(new Uint8Array(12)))}};
+const mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const fld=(id,l,o={})=>`<label class="f" for="${id}">${l}${o.sub?` <small>${o.sub}</small>`:''}<input id="${id}" type="${o.type||'text'}" value="${esc(o.v)}" autocomplete="${o.ac||'off'}" ${o.x||''}></label>`;
+const pwf=(id,l,ac)=>`<div class="pw">${fld(id,l,{type:'password',ac})}<button type="button" class="lnk" data-eye="${id}" aria-label="Show password">Show</button></div>`;
+let mode='login';
+function gate(m){mode=m;$('gt').textContent={login:'Log in',create:'Create your account',reset:'Reset password'}[m];
+ $('gf').innerHTML=(m=='create'?fld('g-name','Your name',{ac:'name'})+fld('g-salon','Salon name',{ac:'organization',sub:'(optional)'}):'')
+ +fld('g-mail',m=='reset'?'Email on the account':'Email address',{type:'email',ac:'username',v:m=='login'?LS.get('chairledger.mail'):'',x:'autocapitalize="none" spellcheck="false"'})
+ +pwf('g-pass',m=='login'?'Password':m=='reset'?'New password':'Choose a password',m=='login'?'current-password':'new-password')
+ +(m=='login'?'<label class="chk"><input type="checkbox" id="g-keep" checked>Keep me logged in on this device</label>':'<p class="mut" style="font-size:14px;margin:0">Use at least 8 characters.</p>')
+ +`<p class="err" id="g-err" role="alert"></p><button class="btn" id="g-go">${{login:'Log in',create:'Create account',reset:'Save new password'}[m]}</button>`;
+ $('gl').innerHTML=m=='login'?'<button class="lnk" data-g="reset">Reset password</button><button class="lnk" data-g="create">Create account</button>':'<button class="lnk" data-g="login">Back to log in</button>';
+ if(!store)busy(true,'Connecting…')}
+const busy=(b,t)=>{const g=$('g-go');if(!g)return;g.dataset.t??=g.textContent;g.disabled=b;g.textContent=b?t:g.dataset.t};
+$('gl').onclick=e=>{const g=e.target.dataset.g;if(g)gate(g)};
+document.addEventListener('click',e=>{const id=e.target.dataset?.eye;if(!id)return;const i=$(id),s=i.type=='password';i.type=s?'text':'password';e.target.textContent=s?'Hide':'Show';e.target.setAttribute('aria-label',(s?'Hide':'Show')+' password')});
+$('gf').onsubmit=async e=>{e.preventDefault();if(!store)return;const er=t=>$('g-err').textContent=t,mail=$('g-mail').value.trim().toLowerCase(),p=$('g-pass').value;er('');
+ if(!mailOk(mail))return er('Enter a full email address, like name@example.com.');
+ if(!p)return er('Enter your password.');
+ if(mode!='login'&&p.length<8)return er('Use at least 8 characters for the password.');
+ const name=$('g-name')?.value.trim();if(mode=='create'&&!name)return er('Enter your name.');
+ busy(true,mode=='login'?'Logging in…':'Saving…');
+ try{const a=await timed(store.account());
+  if(mode=='create'){if(a)return er('An account is already set up here. Log in, or reset the password.');
+   const n={email:mail,name,salon:$('g-salon').value.trim(),...await newPass(p),made:Date.now()};await timed(store.saveAccount(n));
+   await timed(store.set('members','m'+Date.now().toString(36),{name,role:'Stylist / Owner',price:0,rent:0,archived:false}));S.account=n}
+  else{if(!a)return er('No account is set up here yet. Tap Create account.');
+   if(mode=='reset'){if(a.email!=mail)return er('That is not the email on this account.');S.account={...a,...await newPass(p)};await timed(store.saveAccount(S.account))}
+   else{if(a.email!=mail||await hash(p,a.salt)!=a.hash)return er('That email and password do not match.');S.account=a}}
+  try{LS.set('chairledger.mail',mail);if($('g-keep')?.checked??true)LS.set('chairledger.sid',S.account.sid);else LS.del('chairledger.sid')}catch{}
+  open_()}catch(x){er(x?.code?why(x):'Something went wrong. Try again.')}finally{busy(false)}};
+
+/* ---------- pages ---------- */
+const NAV=[['compare','Current vs Past Year'],['week','Salon Summary by Week'],['month','Salon Summary by Month'],['team','Team'],['dashboard','Dashboard'],['print','Print'],['account','Account'],['signout','Sign out']];
+let year=THIS,route='dashboard',watching=false,shown='';
+$('yr').innerHTML=Array.from({length:THIS+1-2012+1},(_,i)=>THIS+1-i).map(y=>`<option${y==year?' selected':''}>${y}</option>`).join('');
+const roster=arch=>Object.entries(S.members).filter(([,m])=>!!m.archived==!!arch).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+const booksOf=(y,mid)=>Object.entries(S.books).filter(([k])=>mid?k==mid+'_'+y:k.endsWith('_'+y)&&S.members[k.slice(0,-5)]).map(x=>x[1]);
+const weekRaw=(y,d,mid)=>{const l=booksOf(y,mid).map(b=>b.weeks?.[d]).filter(has);return l.length?add(l):null};
+const benchRaw=(y,mid)=>{const l=booksOf(y,mid).map(b=>b.bench).filter(has);return l.length?add(l):null};
+const table=(head,body,big)=>`<div class="tw${big?' big':''}" tabindex="0" role="region" aria-label="Scrollable table"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+const hd=(first,cols)=>`<tr class="h"><th scope="col">${first}</th>${cols.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr>`;
+const named=(n,c=COL)=>c.map(x=>x[0]=='rent'?['rent',n,'$']:x);
+const WQ=['1–13','14–26','27–39','40–52'];
+
+function weekTable(y,mid){const c=named('Weekly Rent'),bm=benchRaw(y,mid),B=bm&&full(bm);let prev=null,all=[],h='';
+ for(let q=0;q<4;q++){const ds=weeks(y).filter(d=>Math.floor((+d.slice(5,7)-1)/3)==q),got=[];
+  h+=`<tr class="q"><td colspan="15"><span>Weeks ${WQ[q]}</span></td></tr>`;
+  for(const d of ds){const r=weekRaw(y,d,mid);if(r)got.push(r);h+=`<tr><th scope="row"><button class="d" data-wk="${d}" aria-label="Edit week ending ${us(d)}">${us(d)}</button></th>${cells(r&&full(r),c)}</tr>`}
+  const T=got.length?full(add(got)):null,A=got.length?mean(got.map(full)):null;all.push(...got);
+  h+=`<tr class="t"><th scope="row">Weekly Average</th>${cells(A,c,'s')}</tr><tr class="t"><th scope="row">Weeks ${WQ[q]} Totals</th>${cells(T,c,'s')}</tr>`+(q?chg(`Q${q} to Q${q+1}`,T,prev,c):chg('Benchmark to Q1 average',A,B,c));prev=T}
+ const T=all.length?full(add(all)):null,A=all.length?mean(all.map(full)):null;
+ const last=weeks(y).filter(d=>weekRaw(y,d,mid)).pop(),py=last?weeks(y-1).filter(d=>d.slice(5)<=last.slice(5)).map(d=>weekRaw(y-1,d,mid)).filter(Boolean):[];
+ h+=`<tr class="q"><td colspan="15"><span>Full year</span></td></tr><tr class="t"><th scope="row">Year Weekly Average</th>${cells(A,c,'s')}</tr><tr class="t"><th scope="row">Year Totals</th>${cells(T,c,'s')}</tr>`+chg('Benchmark to year average',A,B,c)+chg(`${y-1} to ${y}, year to date`,T,py.length?full(add(py)):null,c);
+ return table(`<tr><th scope="row"><button class="d" data-wk="bench">Benchmark</button></th>${cells(B,c,'s')}</tr>`+hd('Week Ending',c),h)}
+
+const monthRaw=(y,m)=>{const l=weeks(y).filter(d=>+d.slice(5,7)==m+1).map(d=>weekRaw(y,d)).filter(Boolean);return l.length?add(l):null};
+function monthTable(y){const c=named('Monthly Rent');let h='',prev=null;for(let q=0;q<4;q++){const got=[];h+=`<tr class="q"><td colspan="15"><span>Quarter ${q+1}</span></td></tr>`;
+ for(let m=q*3;m<q*3+3;m++){const r=monthRaw(y,m);if(r)got.push(r);h+=`<tr><th scope="row">${MON[m]}</th>${cells(r&&full(r),c)}</tr>`}
+ const s=got.length&&add(got),T=s?full(s):null,A=s?full(Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v/got.length]))):null;
+ h+=`<tr class="t"><th scope="row">Quarter ${q+1} Totals</th>${cells(T,c,'s')}</tr><tr class="t"><th scope="row">Quarter ${q+1} Averages</th>${cells(A,c,'s')}</tr>`+(q?chg(`Q${q} to Q${q+1}`,T,prev,c):'');prev=T}
+ return table(hd('Month',c),h)}
+
+const YC=[['rent','Rental Dollars','$'],...COL.slice(1,6),['tot','Total Service and Retail','$',1],['certs','Certificates Sold','$'],['gross','Gross Sales','$',1],['nu','# New Guests','n'],['guests','# Total Guests','n']];
+const yFull=r=>({...full({...zero(),...r}),certs:+r.certs||0,gross:(+r.rent||0)+(+r.svc||0)+(+r.retail||0)+(+r.certs||0)});
+const yRaw=(y,m)=>{const o=S.years[y]?.months?.[pad(m+1)],t=monthRaw(y,m);if(o?.manual)return{...o,typed:true};if(!t&&!+o?.certs)return null;return{...(t||zero()),certs:+o?.certs||0}};
+const ySum=l=>l.reduce((a,r)=>{for(const k of['rent','svc','retail','guests','nu','certs'])a[k]=(a[k]||0)+(+r[k]||0);return a},{});
+function yearTable(y){const got=[];let h='';for(let m=0;m<12;m++){const r=yRaw(y,m);if(r)got.push(r);h+=`<tr><th scope="row"><button class="d" data-mo="${y}-${m}">${MON[m]}${r?.typed?' *':''}</button></th>${cells(r&&yFull(r),YC)}</tr>`}
+ const s=got.length&&ySum(got),A=s&&yFull(Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v/got.length])));
+ h+=`<tr class="t"><th scope="row">Totals</th>${cells(s?yFull(s):null,YC,'s')}</tr><tr class="t"><th scope="row">Averages</th>${cells(A||null,YC,'s')}</tr>`;
+ return`<h2>${y}</h2>${got.some(r=>r.typed)?`<p class="row"><span>* typed in by hand</span><button class="lnk" data-fresh="${y}">Refresh ${y} with tracker data</button></p>`:''}`+table(hd('Month',YC),h)}
+function compare(y){let h='',a=[],b=[];for(let m=0;m<12;m++){const p=yRaw(y,m),q=yRaw(y-1,m);if(p&&q){a.push(p);b.push(q)}h+=`<tr><th scope="row">${MON[m]}</th>${cells(p&&q?diff(yFull(p),yFull(q)):null,YC,'d')}</tr>`}
+ const P=a.length?yFull(ySum(a)):null,Q=a.length?yFull(ySum(b)):null;
+ h+=`<tr class="t"><th scope="row">Total change</th>${cells(diff(P,Q),YC,'d')}</tr><tr class="t"><th scope="row">% change</th>${cells(pct(P,Q),pcols(YC),'d')}</tr>`;
+ return`<h1>Current vs. Past Year, ${y}</h1><p class="mut">Months fill in from your weekly entries. Tap a month to add certificates sold, or to type in a month you have no weekly numbers for.</p>${yearTable(y)}${yearTable(y-1)}<h2>Change from ${y-1} to ${y}</h2><p class="mut">Only months with numbers in both years are compared.</p>`+table(hd('Month',YC),h)}
+
+const entries=y=>Object.entries(S.books).filter(([k])=>k.endsWith('_'+y)&&S.members[k.slice(0,-5)]).flatMap(([k,b])=>Object.entries(b.weeks||{}).filter(x=>has(x[1])).map(([d,r])=>({mid:k.slice(0,-5),d,r}))).sort((a,b)=>b.d.localeCompare(a.d));
+const when=t=>t?new Date(t).toLocaleString('en-US',{dateStyle:'short',timeStyle:'short'}):'–';
+const staffTable=l=>{const c=named('Weekly Rent');return table(`<tr class="h"><th scope="col">Name</th><th scope="col">Week</th>${c.map(x=>`<th scope="col">${x[1]}</th>`).join('')}<th scope="col">Date Added</th></tr>`,l.map(e=>`<tr><th scope="row"><button class="d" data-wk="${e.d}" data-m="${esc(e.mid)}">${esc(S.members[e.mid].name)}</button></th><td>${us(e.d)}</td>${cells(full(e.r),c)}<td>${esc(when(e.r.at))}</td></tr>`).join(''),l.length>150)};
+const addBtn='<button class="btn" data-wk="next">Add a week</button>';
+const PAGES={
+ dashboard(){const y=year,m=NOW.getMonth(),r=monthRaw(y,m),c=named('Monthly Rent'),seen={},e=entries(y),lt=e.filter(x=>!S.members[x.mid].archived&&!seen[x.mid]&&(seen[x.mid]=1));
+  return`<h1>Dashboard, ${y} tracker</h1><div class="row">${addBtn}</div><h2>Current month summary (${MON[m]} ${y})</h2>`+table(`<tr class="h">${c.map(x=>`<th scope="col" style="position:static">${x[1]}</th>`).join('')}</tr>`,`<tr>${cells(r?full(r):full(zero()),c)}</tr>`)
+  +`<h2>Latest summaries for each staff</h2>`+(lt.length?`<p><button class="btn alt" data-go="all">View all</button></p>`+staffTable(lt):`<p>No weeks entered for ${y} yet. Tap Add a week to enter your first one.</p>${Object.keys(S.books).length?'':'<button class="btn alt" data-sample="1">Show me sample numbers</button>'}`)},
+ all(){const e=entries(year);return`<h1>All weekly summaries, ${year}</h1><p><button class="lnk" data-go="dashboard">Back to dashboard</button></p>`+(e.length?staffTable(e):'<p>No weeks entered for this year yet.</p>')},
+ week:()=>`<h1>Salon Summary by Week, ${year}</h1><p class="mut">Tap a date to enter or change that week. Lavender columns are calculated for you.</p><div class="row" style="margin-bottom:14px">${addBtn}</div>`+weekTable(year),
+ month:()=>`<h1>Salon Summary by Month, ${year}</h1><p class="mut">Adds up your weekly entries.</p>`+monthTable(year),
+ compare:()=>compare(year),
+ member(id){const m=S.members[id];return m?`<h1>${esc(m.name)}, ${year}</h1><div class="row" style="margin-bottom:14px"><button class="btn" data-wk="next" data-m="${esc(id)}">Add a week</button><button class="lnk" data-go="team">Back to team</button></div>`+weekTable(year,id):PAGES.team()},
+ team(){const l=roster(),n=roster(1).length;return`<h1>Team</h1><button class="btn" data-mem="">Add new team member</button>`+(l.length?`<ul class="team">${l.map(([id,m])=>`<li><div><button class="lnk" data-go="member-${esc(id)}">${esc(m.name)}</button><br><span class="mut">${esc(m.role||'Team member')}${+m.price?', '+fmt(+m.price,'$'):''}</span></div><button class="lnk" data-wk="next" data-m="${esc(id)}">Add week</button><button class="lnk" data-mem="${esc(id)}">Edit</button><button class="lnk" data-arch="${esc(id)}">Archive</button></li>`).join('')}</ul>`:'<p style="margin-top:16px">No active team members. Add one to start tracking.</p>')+`<button class="lnk" data-go="archived">Archived team (${n})</button>`},
+ archived(){const l=roster(1);return`<h1>Archived team</h1><p class="mut">Their past numbers still count in the salon summaries.</p>`+(l.length?`<ul class="team">${l.map(([id,m])=>`<li><div><b>${esc(m.name)}</b><br><span class="mut">${esc(m.role)}</span></div><button class="lnk" data-arch="${esc(id)}">Restore</button><button class="lnk" data-kill="${esc(id)}">Delete</button></li>`).join('')}</ul>`:'<p>Nobody is archived.</p>')+'<button class="lnk" data-go="team">Back to team</button>'},
+ account(){const a=S.account;return`<h1>Account</h1><form class="form" id="acc" novalidate>${fld('a-name','Your name',{v:a.name})}${fld('a-salon','Salon name',{v:a.salon})}${fld('a-mail','Email address',{v:a.email,type:'email'})}${pwf('a-pass','New password (leave blank to keep yours)','new-password')}<p class="err" id="a-err" role="alert"></p><div><button class="btn">Save changes</button></div></form>
+ <h2>Copy your numbers in or out</h2><p>The spreadsheet file opens in Excel or Google Sheets. To bring numbers in, use the same columns: Staff, Week Ending, then the eight numbers.</p><div class="row"><button class="btn alt" data-csv="1">Download spreadsheet</button><button class="btn alt" data-imp="1">Import numbers</button></div>`}
+};
+function render(){if($('app').hidden)return;const[k,...r]=route.split('-'),old=[...document.querySelectorAll('.tw')].map(e=>[e.scrollLeft,e.scrollTop]),key=route+year;
+ $('main').innerHTML=(S.members.sample?'<div class="note"><span>Sample numbers are showing, so you can look around.</span><button class="lnk" data-unsample="1">Remove sample numbers</button></div>':'')+(cloud?'':'<div class="note">Numbers are saved in this browser only, on this device.</div>')+PAGES[k](r.join('-'));
+ if(shown==key)document.querySelectorAll('.tw').forEach((e,i)=>old[i]&&([e.scrollLeft,e.scrollTop]=old[i]));shown=key;
+ const cur=k=='all'?'dashboard':k=='member'||k=='archived'?'team':k;$('nav').innerHTML=NAV.map(([a,l])=>`<button data-nav="${a}"${a==cur?' aria-current="page"':''}>${l}</button>`).join('');
+ $('foot').textContent=(S.account.salon||S.account.name)+' · ChairLedger'}
+const valid=r=>{const k=r.split('-')[0];return Object.hasOwn(PAGES,k)};
+function go(r){if(!valid(r))r='dashboard';route=r;menu(false);if(location.hash.slice(1)!=r)try{history.pushState(null,'','#'+r)}catch{}render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r!=route&&S.account&&valid(r)){route=r;render()}});
+addEventListener('popstate',()=>{const r=location.hash.slice(1);if(r!=route&&S.account&&valid(r)){route=r;render()}});
+const menu=o=>{$('nav').classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o)};
+$('burger').onclick=()=>menu(!$('nav').classList.contains('open'));
+$('yr').onchange=e=>{year=+e.target.value;render()};
+function open_(){$('gate').hidden=true;$('app').hidden=false;if(!watching){watching=true;for(const l of LISTS)store.watch(l,o=>{S[l]=o;if(route!='account')render()});
+  if(cloud)setTimeout(()=>{if(LISTS.some(l=>!ready[l]))say('Your saved numbers are slow to load. They will appear when the connection is back.')},10000)}
+ const h=location.hash.slice(1);if(h&&valid(h))route=h;render()}
+function signout(){LS.del('chairledger.sid');S.account=null;route='dashboard';menu(false);try{history.replaceState(null,'','#dashboard')}catch{}$('main').innerHTML='';$('app').hidden=true;$('gate').hidden=false;gate('login')}
+
+/* ---------- dialogs ---------- */
+const D=$('dlg');let draft=null;
+D.addEventListener('close',()=>{D.innerHTML='';draft=null});
+const dlg=(h,submit)=>{D.innerHTML=`<form novalidate>${h}</form>`;const f=D.firstChild;f.onsubmit=async e=>{e.preventDefault();const b=[...f.querySelectorAll('.btn')];b.forEach(x=>x.disabled=true);try{await submit(e.submitter)}catch(x){const p=f.querySelector('.err');if(p)p.textContent=x?.code?why(x):'Something went wrong. Try again.';if(!x?.code)console.error(x)}finally{b.forEach(x=>x.disabled=false)}};if(!D.open)D.showModal()};
+const END='<p class="err" role="alert"></p>',CAN='<button type="button" class="btn alt" data-x="1">Cancel</button>';
+const ask=(t,p,y,fn)=>dlg(`<h2>${t}</h2><p>${p}</p>${END}<div class="row"><button class="btn red">${y}</button>${CAN}</div>`,async()=>{await fn();D.close()});
+const num=(id,l,v)=>fld(id,l,{v:v||'',x:'inputmode="decimal"'});
+/* Reads number boxes; returns null and marks the box if one is not a number. */
+const read=(keys,pre)=>{const o={};let bad=null;for(const[k,l]of keys){const i=$(pre+k),t=i.value.replace(/[$,\s]/g,''),n=t===''?0:Number(t),b=!isFinite(n)||n<0;i.setAttribute('aria-invalid',b);if(b&&!bad)bad=[i,l];o[k]=b?0:Math.round(n*100)/100}
+ if(bad){D.querySelector('.err').textContent=bad[1]+' needs a number, zero or more.';bad[0].focus();return null}return o};
+
+function weekDlg(d,mid,keep){const act=roster();if(!act.length){say('Add a team member first.');return go('team')}
+ mid=mid&&S.members[mid]?mid:act[0][0];const people=act.some(a=>a[0]==mid)?act:[[mid,S.members[mid]],...act];const bk=m=>S.books[m+'_'+year]||{};
+ const next=m=>{const w=weeks(year),lim=year<THIS?null:iso(NOW),have=w.filter(x=>has(bk(m).weeks?.[x])),l=have.pop();if(l)return w[w.indexOf(l)+1]||l;return lim?w.filter(x=>x<=lim).pop()||w[0]:w[0]};
+ if(d=='next')d=next(mid);
+ const y=year,opts=()=>`<option value="bench">Benchmark (a typical week to beat)</option>`+weeks(y).map(x=>`<option value="${x}">${us(x)}${has(bk($('w-m')?.value||mid).weeks?.[x])?' ✓':''}</option>`).join('');
+ dlg(`<h2>Weekly numbers, ${y}</h2><div class="g2"><label class="f" for="w-m">Team member<select id="w-m">${people.map(([i,m])=>`<option value="${esc(i)}">${esc(m.name)}</option>`).join('')}</select></label><label class="f" for="w-d">Week ending<select id="w-d"></select></label></div>
+ <div class="g2">${RAW.map(([k,l])=>num('w-'+k,l)).join('')}</div><dl class="pv" id="w-pv"></dl><p class="mut" id="w-warn" style="margin:0"></p>${END}<div class="row"><button class="btn" value="s">Save</button><button class="btn alt" value="n" id="w-n">Save, then next week</button><button type="button" class="lnk" id="w-del">Clear this week</button><button type="button" class="lnk" data-x="1">Cancel</button></div>`,async b=>{
+  const v=read(RAW,'w-'),m=$('w-m').value,wd=$('w-d').value;if(!v)return;if(!has(v)){D.querySelector('.err').textContent='Enter at least one number, or tap Cancel.';return}
+  v.at=Date.now();await timed(store.merge('books',m+'_'+y,wd=='bench'?{bench:v}:{weeks:{[wd]:v}}));say('Saved '+(wd=='bench'?'benchmark':'week ending '+us(wd))+'.');dirty=false;
+  const w=weeks(y),i=w.indexOf(wd);if(b?.value=='n'&&i>=0&&w[i+1]){$('w-d').innerHTML=opts();$('w-d').value=w[i+1];load();$('w-rent').focus();D.scrollTop=0}else D.close()});
+ let dirty=false;$('w-m').value=mid;$('w-d').innerHTML=opts();$('w-d').value=d;
+ const rec=()=>$('w-d').value=='bench'?bk($('w-m').value).bench:bk($('w-m').value).weeks?.[$('w-d').value];
+ const pv=()=>{const o={};for(const[k]of RAW)o[k]=Number($('w-'+k).value.replace(/[$,\s]/g,''))||0;const f=full(o);$('w-pv').innerHTML=COL.filter(c=>c[3]).map(([k,l,t])=>`<div><dt>${l}</dt><dd>${fmt(f[k],t)}</dd></div>`).join('');
+  $('w-warn').textContent=o.pre>o.guests?'More guests pre-booked than total guests. You can still save it.':o.nu>o.guests?'More new guests than total guests. You can still save it.':'';draft={y,mid:$('w-m').value,d:$('w-d').value,v:dirty?Object.fromEntries(RAW.map(([k])=>[k,$('w-'+k).value])):null}};
+ const load=()=>{const r=rec();for(const[k]of RAW)$('w-'+k).value=has(r)?(r[k]||''):k=='rent'?(+S.members[$('w-m').value]?.rent||''):'';$('w-del').hidden=!has(r);$('w-n').hidden=$('w-d').value=='bench';dirty=false;pv()};
+ /* Numbers already typed move along when the newly picked week is empty. */
+ const sw=()=>{if(dirty&&!has(rec())){$('w-del').hidden=true;$('w-n').hidden=$('w-d').value=='bench';pv()}else load()};
+ $('w-m').onchange=()=>{const v=$('w-d').value;$('w-d').innerHTML=opts();$('w-d').value=v;sw()};$('w-d').onchange=sw;
+ D.firstChild.oninput=e=>{if(e.target.matches('input')){dirty=true;pv()}};
+ $('w-del').onclick=async()=>{const m=$('w-m').value,wd=$('w-d').value;try{await timed(store.merge('books',m+'_'+y,wd=='bench'?{bench:null}:{weeks:{[wd]:null}}));D.close();say('Cleared.')}catch(x){D.querySelector('.err').textContent=why(x)}};
+ load();if(keep){for(const[k]of RAW)$('w-'+k).value=keep[k]??'';dirty=true;pv()}}
+
+function monthDlg(y,m){const k=pad(m+1),r=yRaw(y,m)||{},t=monthRaw(y,m),K=[['rent','Rental dollars'],['svc','Gross service dollars'],['retail','Gross retail dollars'],['certs','Certificates sold ($)'],['nu','New guests'],['guests','Total guests']];
+ dlg(`<h2>${MON[m]} ${y}</h2><p class="mut" style="margin:0">${t?'These come from your weekly entries. If you change anything but certificates, your typed numbers are used for this month on this page.':'No weekly entries this month, so type the month totals here.'}</p><div class="g2">${K.map(([a,l])=>num('m-'+a,l,r[a])).join('')}</div>${END}<div class="row"><button class="btn">Save</button>${CAN}</div>`,async()=>{
+  const v=read(K,'m-');if(!v)return;const same=t&&K.every(([a])=>a=='certs'||Math.abs(v[a]-t[a])<.005);
+  const any=K.some(([a])=>v[a]);await timed(store.merge('years',String(y),{months:{[k]:same?{manual:false,certs:v.certs}:any?{manual:true,...v}:{manual:false,certs:0}}}));D.close();say('Saved.')})}
+
+function memDlg(id){const m=S.members[id]||{};dlg(`<h2>${id?'Edit':'Add new'} team member</h2>${fld('t-name','Name',{v:m.name})}${fld('t-role','Role',{v:m.role,sub:'such as Hair Designer'})}<div class="g2">${num('t-price','Base service price ($)',m.price)}${num('t-rent','Usual weekly rent ($)',m.rent)}</div>${END}<div class="row"><button class="btn">Save</button>${CAN}</div>`,async()=>{
+  const name=$('t-name').value.trim();if(!name){D.querySelector('.err').textContent='Enter a name.';$('t-name').focus();return}
+  const v=read([['price','Base service price'],['rent','Usual weekly rent']],'t-');if(!v)return;await timed(store.merge('members',id||'m'+Date.now().toString(36),{name,role:$('t-role').value.trim(),...v,archived:!!m.archived}));D.close();say('Saved.')})}
+
+/* ---------- files ---------- */
+async function save(name,data){try{if(window.claude){if(!dl)return say('This view cannot save files. Open the page in a browser to do that.');await dl.save({filename:name,data});say('Saved '+name+'.')}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}catch(e){if(e?.code!='declined')say('The file could not be saved here. Open the page in a browser and try again.')}}
+const js=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=x;document.head.append(s)});
+async function print_(){const ts=[...document.querySelectorAll('.tw table')];if(!ts.length)return say('Open a summary page first, then choose Print.');say('Making your printable PDF…');
+ try{if(!window.jspdf){await js('lib/jspdf.js');await js('lib/autotable.js')}
+  const p=new jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'letter'}),clean=s=>s.replace(/−/g,'-').replace(/–/g,'-').replace(/\s+/g,' ').trim();
+  p.setFontSize(17);p.text(clean($('main').querySelector('h1').textContent),28,36);p.setFontSize(10);p.text(clean($('foot').textContent.split(' · ')[0]),28,51);let y=64;
+  for(const t of ts){const h=[...$('main').querySelectorAll('h2')].filter(e=>e.compareDocumentPosition(t)&4).pop();if(h){if(y>520){p.addPage();y=36}p.setFontSize(12);p.text(clean(h.textContent),28,y+12);y+=20}
+   const conv=tr=>[...tr.cells].map(c=>({content:clean(c.textContent),colSpan:c.colSpan,styles:tr.className=='h'?{fillColor:[84,35,127],textColor:255,fontStyle:'bold'}:tr.className=='t'?{fillColor:[185,213,165],fontStyle:'bold',textColor:c.classList.contains('n')?[179,0,27]:20}:tr.className=='q'?{halign:'left',fontStyle:'bold',fillColor:[245,242,248]}:{fillColor:c.classList.contains('c')?[228,223,248]:255,textColor:c.classList.contains('n')?[179,0,27]:20}}));
+   p.autoTable({startY:y,head:[...t.tHead.rows].map(conv),body:[...t.tBodies[0].rows].map(conv),theme:'grid',margin:28,styles:{fontSize:6.5,cellPadding:2.5,halign:'right',lineColor:90,lineWidth:.4,textColor:20,overflow:'linebreak'},headStyles:{fillColor:255,textColor:20}});y=p.lastAutoTable.finalY+18}
+  await save('ChairLedger '+route.split('-')[0]+' '+year+'.pdf',p.output('blob'))}catch(e){console.error(e);say('The PDF could not be made. Try again.')}}
+const HEAD=['Staff','Week Ending',...RAW.map(r=>r[1])];
+function csv(){const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v,safe=v=>/^[=+@\-]/.test(v)?"'"+v:v,o=[HEAD];
+ for(const[k,b]of Object.entries(S.books).sort()){const n=S.members[k.slice(0,-5)]?.name;if(!n)continue;const y=k.slice(-4);if(has(b.bench))o.push([safe(n),'Benchmark '+y,...RAW.map(([f])=>b.bench[f]||0)]);for(const d of Object.keys(b.weeks||{}).sort())if(has(b.weeks[d]))o.push([safe(n),us(d),...RAW.map(([f])=>b.weeks[d][f]||0)])}
+ if(o.length<2)return say('There are no numbers to download yet.');save('ChairLedger numbers.csv',o.map(r=>r.map(q).join(',')).join('\r\n'))}
+const parse=t=>{const sep=t.split('\n')[0].includes('\t')?'\t':',',o=[[]];let c='',Q=false;for(let i=0;i<t.length;i++){const x=t[i];if(Q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else Q=false}else c+=x}else if(x=='"')Q=true;else if(x==sep){o.at(-1).push(c);c=''}else if(x=='\n'){o.at(-1).push(c);c='';o.push([])}else if(x!='\r')c+=x}o.at(-1).push(c);return o.filter(r=>r.some(v=>v.trim()))};
+function impDlg(){dlg(`<h2>Import numbers</h2><p style="margin:0">Choose a CSV file, or paste rows copied from a spreadsheet. Columns, in order: ${HEAD.join(', ')}.</p><label class="f" for="i-f">CSV file<input id="i-f" type="file" accept=".csv,text/csv,text/plain"></label><label class="f" for="i-t">Or paste rows<textarea id="i-t" rows="6"></textarea></label><p class="mut" style="margin:0">A week that already has numbers is replaced.</p>${END}<div class="row"><button class="btn">Import</button>${CAN}</div>`,async()=>{
+  const er=t=>D.querySelector('.err').textContent=t,rows=parse($('i-t').value.replace(/^\uFEFF/,'')).filter(r=>!/^staff$/i.test(r[0].trim()));if(!rows.length)return er('Choose a file or paste some rows first.');
+  const ids=Object.fromEntries(Object.entries(S.members).map(([i,m])=>[m.name.toLowerCase(),i])),mk={},bk={};let n=0;
+  for(const[i,r]of rows.entries()){const at='Row '+(i+1)+': ',name=r[0].trim().replace(/^'(?=[=+@\-])/,''),w=(r[1]||'').trim();if(!name)return er(at+'the staff name is missing.');
+   let y,key;const b=/^benchmark\s+(\d{4})$/i.exec(w),a=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(w),z=/^(\d{4})-(\d\d)-(\d\d)$/.exec(w);
+   if(b)y=b[1];else if(a||z){key=a?a[3]+'-'+pad(a[1])+'-'+pad(a[2]):w;y=key.slice(0,4);if(+y<2012||+y>THIS+1||!weeks(+y).includes(key))return er(at+w+' is not a week ending date. Weeks end on a Saturday or the last day of a month.')}else return er(at+'the week ending date should look like 1/3/'+THIS+'.');
+   const v={at:Date.now()};for(const[j,[k,l]]of RAW.entries()){const x=Number((r[j+2]||'0').replace(/[$,\s]/g,'')||0);if(!isFinite(x)||x<0)return er(at+l+' is not a number.');v[k]=x}
+   const L=name.toLowerCase(),id=ids[L]??=(mk['m'+Date.now().toString(36)+i]={name,role:'',price:0,rent:0,archived:false},'m'+Date.now().toString(36)+i),B=bk[id+'_'+y]??={};if(b)B.bench=v;else(B.weeks??={})[key]=v;n++}
+  for(const i in mk)await timed(store.merge('members',i,mk[i]));for(const i in bk)await timed(store.merge('books',i,bk[i]));D.close();say(`Imported ${n} row${n==1?'':'s'}.`)});
+ $('i-f').onchange=async e=>{const f=e.target.files[0];if(f)$('i-t').value=await f.text()}}
+
+async function sample(){const mk=(y,g)=>{let s=y;const rnd=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();const o={},lim=iso(NOW);let p=null;for(const d of weeks(y)){if(d>lim)break;const days=p?Math.min(7,(new Date(d)-new Date(p))/864e5):7;p=d;const f=days/7,gu=Math.max(2,Math.round((15+rnd()*9)*f)),svc=Math.round(gu*(88+rnd()*38)*g/5)*5,php=Math.round(34*f*2)/2||1;o[d]={rent:120,svc,retail:Math.round(svc*(.12+rnd()*.14)*100)/100,guests:gu,nu:Math.round(rnd()*3),pre:Math.round(gu*(.74+rnd()*.25)),php,rhp:Math.round(php*(.78+rnd()*.22)*2)/2,at:new Date(d+'T17:30').getTime()}}return o};
+ await timed(store.set('members','sample',{name:'Sample Stylist',role:'Hair Designer',price:65,rent:120,archived:false}));
+ await timed(store.set('books','sample_'+THIS,{bench:{rent:120,svc:1900,retail:300,guests:19,nu:2,pre:16,php:34,rhp:30},weeks:mk(THIS,1.08)}));await timed(store.set('books','sample_'+(THIS-1),{weeks:mk(THIS-1,1)}))}
+const wipe=async id=>{for(const k of Object.keys(S.books))if(k.slice(0,-5)==id)await timed(store.del('books',k));await timed(store.del('members',id))};
+
+/* ---------- taps ---------- */
+$('nav').onclick=e=>{const n=e.target.dataset.nav;if(!n)return;if(n=='signout')signout();else if(n=='print'){menu(false);print_()}else go(n)};
+D.addEventListener('click',e=>{if(e.target.dataset.x)D.close()});
+$('main').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;try{
+ if(s.go)go(s.go);else if(s.wk){const mid=s.m||(route.startsWith('member-')?route.slice(7):'');weekDlg(s.wk,mid)}
+ else if(s.mo){const[y,m]=s.mo.split('-');monthDlg(+y,+m)}
+ else if('mem'in s)memDlg(s.mem);
+ else if(s.arch){const a=!S.members[s.arch].archived;await timed(store.merge('members',s.arch,{archived:a}));say(a?'Moved to archived team.':'Restored to the team.')}
+ else if(s.kill)ask('Delete '+esc(S.members[s.kill].name)+'?','This also deletes every week entered for them. It cannot be undone.','Delete for good',()=>wipe(s.kill));
+ else if(s.fresh)ask('Refresh '+s.fresh+' with tracker data?','This removes the monthly numbers you typed by hand. Certificates sold are kept.','Refresh',()=>{const o={};for(const[k,v]of Object.entries(S.years[s.fresh]?.months||{}))if(v?.manual)o[k]={manual:false};return timed(store.merge('years',s.fresh,{months:o}))});
+ else if(s.sample){t.disabled=true;await sample()}else if(s.unsample){t.disabled=true;await wipe('sample')}
+ else if(s.csv)csv();else if(s.imp)impDlg()}catch(x){t.disabled=false;say(x?.code?why(x):'Something went wrong. Try again.')}});
+$('main').addEventListener('submit',async e=>{e.preventDefault();const er=t=>$('a-err').textContent=t,mail=$('a-mail').value.trim().toLowerCase(),name=$('a-name').value.trim(),p=$('a-pass').value;er('');
+ if(!name)return er('Enter your name.');if(!mailOk(mail))return er('Enter a full email address.');if(p&&p.length<8)return er('Use at least 8 characters for the password.');
+ const b=e.submitter;if(b)b.disabled=true;try{const n={...S.account,name,salon:$('a-salon').value.trim(),email:mail,...(p?await newPass(p):{})};await timed(store.saveAccount(n));const kept=LS.get('chairledger.sid');S.account=n;try{LS.set('chairledger.mail',mail);if(kept)LS.set('chairledger.sid',n.sid)}catch{}render();say('Account saved.')}catch(x){er(why(x))}finally{if(b)b.disabled=false}});
+
+/* ---------- start ---------- */
+{let h='';for(let i=0;i<7;i++)h+=`<i style="left:9px;top:${8+i*13.200}%"></i><i style="right:9px;top:${8+i*13.200}%"></i>`;document.querySelector('.bulbs').innerHTML=h}
+const start=async d=>{if(d?.year){year=d.year;$('yr').value=year}if(d?.route&&valid(d.route))route=d.route;gate('login');
+ if(window.claude){const slow=setTimeout(()=>{if(!store)$('g-err').textContent='Still connecting to your saved numbers. Check your connection.'},10000);
+  try{const[db,user,x]=await Promise.all(['db','user','downloads'].map(n=>claude.use(n).catch(()=>null)));dl=x;const id=await user?.id();if(db&&id){store=cloudStore(db,id);cloud=true}}catch{}clearTimeout(slow);$('g-err').textContent=''}
+ store??=localStore();
+ try{const sid=LS.get('chairledger.sid'),a=await timed(store.account());busy(false);if(a&&sid&&a.sid==sid){S.account=a;open_();if(d?.draft?.v&&S.members[d.draft.mid])weekDlg(d.draft.d,d.draft.mid,d.draft.v)}else if(!a)gate('create')}
+ catch(x){busy(false);$('g-err').textContent='Your saved numbers could not be reached. Check your connection and try again.'}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({year,route,draft}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
