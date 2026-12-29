@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>ChairLedger salon tracker</title>
-<meta name="claude:search" content="A salon business tracker with a sign-in page. Stylists and salon owners log each week's rent, service sales, retail sales, guests, pre-bookings and hours, and see totals by week, month, quarter and year, a current versus past year comparison, a team list and a dashboard. Plum header rows, green totals and lavender calculated columns, on a dark top bar. Also called a KPI tracker, booth rent tracker or salon numbers sheet.">
+<meta name="claude:search" content="A salon business tracker with a sign-in page. Stylists and salon owners log each week's rent, service sales, retail sales, guests, pre-bookings and hours, and see totals by week, month, quarter and year, a current versus past year comparison, a team list and a dashboard. A daily sheet, unlocked with the account password, adds each day into the week and the dashboard, and numbers that are new or changed are highlighted until reviewed. It also imports a daily Excel workbook. Plum header rows, green totals and lavender calculated columns, on a dark top bar. Also called a KPI tracker, booth rent tracker or salon numbers sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17131c);--ink:light-dark(#231d2b,#f0ebf5);--mut:light-dark(#665d70,#b0a6bb);--plum:light-dark(#54237f,#5f2d8c);--line:light-dark(#2b2433,#4a4056);--soft:light-dark(#f5f2f8,#221c2a);--calc:light-dark(#e4dff8,#322a4a);--tot:light-dark(#b9d5a5,#2f4a2b);--bar:#1e1a23;--act:light-dark(#2b66a8,#7db4ee);--btn:#2b66a8;--neg:light-dark(#b3001b,#ff9c9c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131c);--ink:light-dark(#231d2b,#f0ebf5);--mut:light-dark(#665d70,#b0a6bb);--plum:light-dark(#54237f,#5f2d8c);--line:light-dark(#2b2433,#4a4056);--soft:light-dark(#f5f2f8,#221c2a);--calc:light-dark(#e4dff8,#322a4a);--tot:light-dark(#b9d5a5,#2f4a2b);--bar:#1e1a23;--act:light-dark(#2b66a8,#7db4ee);--btn:#2b66a8;--neg:light-dark(#b3001b,#ff9c9c);--new:light-dark(#b5e3ff,#0f4a6b);--chg:light-dark(#ffd97a,#6b4a00)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -46,7 +46,7 @@ label.f{display:block;font-weight:600;font-size:15px}label.f small{font-weight:4
 #yr{min-height:44px;border-radius:6px;border:0;background:#fff;color:#231d2b;padding:0 12px;width:120px;font-size:16px}
 #nav{flex-basis:100%;display:none;padding-bottom:8px}#nav.open{display:grid}
 #nav button{background:none;border:0;color:#c9c0d2;text-align:start;min-height:44px;padding:8px 2px}#nav button[aria-current]{color:#fff;font-weight:700}
-@media(min-width:1080px){#burger{display:none}#nav{flex-basis:auto;display:flex!important;gap:2px;padding:0;order:0}#nav button{padding:8px 9px;font-size:15px}.tb b{margin-inline-end:8px}#yr{margin-inline-start:auto}}
+@media(min-width:1080px){#burger{display:none}#nav{display:flex!important;gap:4px;padding:0;margin-inline-start:-9px}#nav button{padding:8px 9px;font-size:15px}.tb b{margin-inline-end:8px}#yr{margin-inline-start:auto}}
 #main{max-width:1240px;margin:auto;padding:24px 16px 60px}
 .note{background:var(--soft);border-radius:8px;padding:12px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
 .tw{overflow:auto;max-height:min(74vh,900px);border:1px solid var(--line);overscroll-behavior-x:contain}
@@ -59,6 +59,12 @@ label.f{display:block;font-weight:600;font-size:15px}label.f small{font-weight:4
 .tw tr.q td{text-align:left;font-weight:700;background:var(--soft)}.tw tr.q span{position:sticky;left:12px}
 .tw .d{background:none;border:0;padding:0 2px;min-height:30px;color:var(--act);font-weight:700}
 @media(pointer:coarse){.tw .d{min-height:38px}}
+.tw td.hi,.tw tr.t td.hi,.tag.hi{background:var(--new)}.tw td.hc,.tw tr.t td.hc,.tag.hc{background:var(--chg)}.tw td small{display:block;font-size:13px;font-weight:600;line-height:1.2}.tag{border-radius:4px;padding:2px 8px;font-weight:700}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px;max-width:760px}
+@media(max-width:700px){.fil label[for=sh-w]{grid-column:1/-1}}
+.day td{padding:0}.day td.c,.day td.s{padding:7px 9px}.day th:first-child{text-align:left}.day thead th{text-align:center!important}.day input{display:block;width:100%;min-width:82px;min-height:44px;border:0;background:none;text-align:right;padding:6px 9px;font-size:16px}.day td.x{background:var(--soft)}
+.day input:read-only{color:var(--mut);cursor:pointer}.day input[aria-invalid=true]{outline:3px solid var(--neg);outline-offset:-3px}.day input:focus{outline:3px solid #e3a52b;outline-offset:-3px}.day .s{font-weight:700}
+.lock{background:#54237f;color:#fff}.lock .btn{background:#fff;color:#54237f}
 .team{list-style:none;padding:0;margin:16px 0;border-top:1px solid var(--mut)}.team li{border-bottom:1px solid var(--mut);padding:10px 0;display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}.team div{flex:1 1 220px}.team div button{padding:0;min-height:32px;font-size:18px}
 .form{display:grid;gap:14px;max-width:460px}
 footer{border-top:1px solid var(--soft);padding:16px;text-align:center;color:var(--mut);font-size:14px}
@@ -100,7 +106,11 @@ const mean=l=>{const o={};for(const[k]of COL){const v=l.map(x=>x[k]).filter(x=>x
 const nf=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=(v,t,sign)=>{if(v==null||!isFinite(v))return'–';if(t=='%')v*=100;const a=nf.format(Math.abs(v)),z=a=='0.00';
  return(z?'':v<0?'−':sign?'+':'')+(t=='$'?'$':'')+a+(t=='%'?'%':'')};
-const cells=(o,cols,mode)=>cols.map(([k,,t,f])=>{const v=o?.[k];return`<td class="${f&&!mode?'c':''}${mode=='d'&&v<-.000049?' n':''}">${o?fmt(v,mode=='p'?'%':t,mode=='d'):'–'}</td>`}).join('');
+const cells=(o,cols,mode,mk)=>cols.map(([k,,t,f])=>{const v=o?.[k],b=mk?.[k];return`<td class="${f&&!mode?'c':''}${mode=='d'&&v<-.000049?' n':''}${b==null?'':b?' hc':' hi'}">${o?fmt(v,mode=='p'?'%':t,mode=='d'):'–'}${b==null?'':b?`<small>was ${fmt(b,t)}</small>`:'<small>new</small>'}</td>`}).join('');
+/* Highlights: each saved record keeps m = the value every number had when it was last reviewed. */
+const RK=RAW.map(x=>x[0]),same=(a,b)=>Math.abs(a-b)<.005;
+const newM=(old,v,keys=RK)=>Object.fromEntries(keys.map(k=>{const b=old?.m?.[k]??(+old?.[k]||0);return[k,same(b,+v[k]||0)?null:b]}));
+const marksOf=l=>{const o={};for(const k of RK)if(l.some(x=>x.m?.[k]!=null)){const now=l.reduce((a,x)=>a+(+x[k]||0),0),b=l.reduce((a,x)=>a+(x.m?.[k]??(+x[k]||0)),0);if(!same(now,b))o[k]=b}return o};
 const diff=(a,b)=>a&&b?Object.fromEntries(Object.keys(a).map(k=>[k,a[k]==null||b[k]==null?null:a[k]-b[k]])):null;
 const pct=(a,b)=>a&&b?Object.fromEntries(Object.keys(a).map(k=>[k,a[k]==null||!b[k]?null:(a[k]-b[k])/b[k]])):null;
 const pcols=c=>c.map(([k,l,,f])=>[k,l,'%',f]);
@@ -125,6 +135,10 @@ const cloudStore=(db,uid)=>{const base='data/users/'+uid,acc=db.doc(base+'/accou
  watch(l,f){col(l).onSnapshot(s=>{if(!s.metadata.fromCache)ready[l]=true;f(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))},()=>{ready[l]='dead';say('The connection to your saved data closed. Reopen this page before adding more.')})},
  merge:(l,id,p)=>line(l+id,()=>retry(async()=>{const r=col(l).doc(id),s=await r.get();if(s.exists)return r.update(p);if(s.metadata?.fromCache)throw{code:'unavailable'};return r.set(p)})),
  set:(l,id,v)=>line(l+id,()=>retry(()=>col(l).doc(id).set(v))),del:(l,id)=>line(l+id,()=>retry(()=>col(l).doc(id).delete()))}};
+/* Edits show at once and stay on top of incoming snapshots until they are saved. */
+const base={members:{},books:{},years:{}},pend=[];
+const calc=l=>{const o={...base[l]};for(const x of pend)if(x.l==l)o[x.id]=deep(o[x.id]||{},x.p);S[l]=o};
+const put=async(l,id,p)=>{const x={l,id,p};pend.push(x);calc(l);try{await timed(store.merge(l,id,p));base[l]={...base[l],[id]:deep(base[l][id]||{},p)}}finally{pend.splice(pend.indexOf(x),1);calc(l)}};
 const why=e=>e?.code=='invalid_argument'?'You can view this page but not save on it. Ask its owner to share it with you as an Editor.':e?.code=='quota_exceeded'?'Storage is full, so this was not saved.':e?.code=='slow'?'Saving is taking too long. Check your connection, then try again.':'That did not save. Check your connection and try again.';
 const timed=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'slow'}),20000))]);
 let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',5000)};
@@ -136,7 +150,7 @@ const newPass=async p=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)
 const mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const fld=(id,l,o={})=>`<label class="f" for="${id}">${l}${o.sub?` <small>${o.sub}</small>`:''}<input id="${id}" type="${o.type||'text'}" value="${esc(o.v)}" autocomplete="${o.ac||'off'}" ${o.x||''}></label>`;
 const pwf=(id,l,ac)=>`<div class="pw">${fld(id,l,{type:'password',ac})}<button type="button" class="lnk" data-eye="${id}" aria-label="Show password">Show</button></div>`;
-let mode='login';
+let mode='login',unlocked=false;
 function gate(m){mode=m;$('gt').textContent={login:'Log in',create:'Create your account',reset:'Reset password'}[m];
  $('gf').innerHTML=(m=='create'?fld('g-name','Your name',{ac:'name'})+fld('g-salon','Salon name',{ac:'organization',sub:'(optional)'}):'')
  +fld('g-mail',m=='reset'?'Email on the account':'Email address',{type:'email',ac:'username',v:m=='login'?LS.get('chairledger.mail'):'',x:'autocapitalize="none" spellcheck="false"'})
@@ -162,15 +176,16 @@ $('gf').onsubmit=async e=>{e.preventDefault();if(!store)return;const er=t=>$('g-
    if(mode=='reset'){if(a.email!=mail)return er('That is not the email on this account.');S.account={...a,...await newPass(p)};await timed(store.saveAccount(S.account))}
    else{if(a.email!=mail||await hash(p,a.salt)!=a.hash)return er('That email and password do not match.');S.account=a}}
   try{LS.set('chairledger.mail',mail);if($('g-keep')?.checked??true)LS.set('chairledger.sid',S.account.sid);else LS.del('chairledger.sid')}catch{}
-  open_()}catch(x){er(x?.code?why(x):'Something went wrong. Try again.')}finally{busy(false)}};
+  unlocked=true;open_();touch()}catch(x){er(x?.code?why(x):'Something went wrong. Try again.')}finally{busy(false)}};
 
 /* ---------- pages ---------- */
-const NAV=[['compare','Current vs Past Year'],['week','Salon Summary by Week'],['month','Salon Summary by Month'],['team','Team'],['dashboard','Dashboard'],['print','Print'],['account','Account'],['signout','Sign out']];
+const NAV=[['sheet','Daily Sheet'],['compare','Current vs Past Year'],['week','Salon Summary by Week'],['month','Salon Summary by Month'],['team','Team'],['dashboard','Dashboard'],['print','Print'],['account','Account'],['signout','Sign out']];
 let year=THIS,route='dashboard',watching=false,shown='';
 $('yr').innerHTML=Array.from({length:THIS+1-2012+1},(_,i)=>THIS+1-i).map(y=>`<option${y==year?' selected':''}>${y}</option>`).join('');
 const roster=arch=>Object.entries(S.members).filter(([,m])=>!!m.archived==!!arch).sort((a,b)=>a[1].name.localeCompare(b[1].name));
 const booksOf=(y,mid)=>Object.entries(S.books).filter(([k])=>mid?k==mid+'_'+y:k.endsWith('_'+y)&&S.members[k.slice(0,-5)]).map(x=>x[1]);
 const weekRaw=(y,d,mid)=>{const l=booksOf(y,mid).map(b=>b.weeks?.[d]).filter(has);return l.length?add(l):null};
+const recs=(y,d,mid)=>booksOf(y,mid).map(b=>b.weeks?.[d]).filter(has);
 const benchRaw=(y,mid)=>{const l=booksOf(y,mid).map(b=>b.bench).filter(has);return l.length?add(l):null};
 const table=(head,body,big)=>`<div class="tw${big?' big':''}" tabindex="0" role="region" aria-label="Scrollable table"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 const hd=(first,cols)=>`<tr class="h"><th scope="col">${first}</th>${cols.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr>`;
@@ -180,7 +195,7 @@ const WQ=['1–13','14–26','27–39','40–52'];
 function weekTable(y,mid){const c=named('Weekly Rent'),bm=benchRaw(y,mid),B=bm&&full(bm);let prev=null,all=[],h='';
  for(let q=0;q<4;q++){const ds=weeks(y).filter(d=>Math.floor((+d.slice(5,7)-1)/3)==q),got=[];
   h+=`<tr class="q"><td colspan="15"><span>Weeks ${WQ[q]}</span></td></tr>`;
-  for(const d of ds){const r=weekRaw(y,d,mid);if(r)got.push(r);h+=`<tr><th scope="row"><button class="d" data-wk="${d}" aria-label="Edit week ending ${us(d)}">${us(d)}</button></th>${cells(r&&full(r),c)}</tr>`}
+  for(const d of ds){const r=weekRaw(y,d,mid);if(r)got.push(r);h+=`<tr><th scope="row"><button class="d" data-wk="${d}" aria-label="Edit week ending ${us(d)}">${us(d)}</button></th>${cells(r&&full(r),c,'',marksOf(recs(y,d,mid)))}</tr>`}
   const T=got.length?full(add(got)):null,A=got.length?mean(got.map(full)):null;all.push(...got);
   h+=`<tr class="t"><th scope="row">Weekly Average</th>${cells(A,c,'s')}</tr><tr class="t"><th scope="row">Weeks ${WQ[q]} Totals</th>${cells(T,c,'s')}</tr>`+(q?chg(`Q${q} to Q${q+1}`,T,prev,c):chg('Benchmark to Q1 average',A,B,c));prev=T}
  const T=all.length?full(add(all)):null,A=all.length?mean(all.map(full)):null;
@@ -188,9 +203,10 @@ function weekTable(y,mid){const c=named('Weekly Rent'),bm=benchRaw(y,mid),B=bm&&
  h+=`<tr class="q"><td colspan="15"><span>Full year</span></td></tr><tr class="t"><th scope="row">Year Weekly Average</th>${cells(A,c,'s')}</tr><tr class="t"><th scope="row">Year Totals</th>${cells(T,c,'s')}</tr>`+chg('Benchmark to year average',A,B,c)+chg(`${y-1} to ${y}, year to date`,T,py.length?full(add(py)):null,c);
  return table(`<tr><th scope="row"><button class="d" data-wk="bench">Benchmark</button></th>${cells(B,c,'s')}</tr>`+hd('Week Ending',c),h)}
 
-const monthRaw=(y,m)=>{const l=weeks(y).filter(d=>+d.slice(5,7)==m+1).map(d=>weekRaw(y,d)).filter(Boolean);return l.length?add(l):null};
+const monthRecs=(y,m,mid)=>weeks(y).filter(d=>+d.slice(5,7)==m+1).flatMap(d=>recs(y,d,mid));
+const monthRaw=(y,m,mid)=>{const l=monthRecs(y,m,mid);return l.length?add(l):null};
 function monthTable(y){const c=named('Monthly Rent');let h='',prev=null;for(let q=0;q<4;q++){const got=[];h+=`<tr class="q"><td colspan="15"><span>Quarter ${q+1}</span></td></tr>`;
- for(let m=q*3;m<q*3+3;m++){const r=monthRaw(y,m);if(r)got.push(r);h+=`<tr><th scope="row">${MON[m]}</th>${cells(r&&full(r),c)}</tr>`}
+ for(let m=q*3;m<q*3+3;m++){const r=monthRaw(y,m);if(r)got.push(r);h+=`<tr><th scope="row">${MON[m]}</th>${cells(r&&full(r),c,'',marksOf(monthRecs(y,m)))}</tr>`}
  const s=got.length&&add(got),T=s?full(s):null,A=s?full(Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v/got.length]))):null;
  h+=`<tr class="t"><th scope="row">Quarter ${q+1} Totals</th>${cells(T,c,'s')}</tr><tr class="t"><th scope="row">Quarter ${q+1} Averages</th>${cells(A,c,'s')}</tr>`+(q?chg(`Q${q} to Q${q+1}`,T,prev,c):'');prev=T}
  return table(hd('Month',c),h)}
@@ -210,12 +226,60 @@ function compare(y){let h='',a=[],b=[];for(let m=0;m<12;m++){const p=yRaw(y,m),q
 
 const entries=y=>Object.entries(S.books).filter(([k])=>k.endsWith('_'+y)&&S.members[k.slice(0,-5)]).flatMap(([k,b])=>Object.entries(b.weeks||{}).filter(x=>has(x[1])).map(([d,r])=>({mid:k.slice(0,-5),d,r}))).sort((a,b)=>b.d.localeCompare(a.d));
 const when=t=>t?new Date(t).toLocaleString('en-US',{dateStyle:'short',timeStyle:'short'}):'–';
-const staffTable=l=>{const c=named('Weekly Rent');return table(`<tr class="h"><th scope="col">Name</th><th scope="col">Week</th>${c.map(x=>`<th scope="col">${x[1]}</th>`).join('')}<th scope="col">Date Added</th></tr>`,l.map(e=>`<tr><th scope="row"><button class="d" data-wk="${e.d}" data-m="${esc(e.mid)}">${esc(S.members[e.mid].name)}</button></th><td>${us(e.d)}</td>${cells(full(e.r),c)}<td>${esc(when(e.r.at))}</td></tr>`).join(''),l.length>150)};
+const staffTable=l=>{const c=named('Weekly Rent');return table(`<tr class="h"><th scope="col">Name</th><th scope="col">Week</th>${c.map(x=>`<th scope="col">${x[1]}</th>`).join('')}<th scope="col">Date Added</th></tr>`,l.map(e=>`<tr><th scope="row"><button class="d" data-wk="${e.d}" data-m="${esc(e.mid)}">${esc(S.members[e.mid].name)}</button></th><td>${us(e.d)}</td>${cells(full(e.r),c,'',marksOf([e.r]))}<td>${esc(when(e.r.at))}</td></tr>`).join(''),l.length>150)};
+/* ---------- daily sheet ---------- */
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DK=['guests','nu','svc','retail','pre','tips','php','rhp'];
+const DL=[['note','Off, closed or note','x'],['guests','1. Total guests','n'],['nu','2. New guests','n'],['svc','3. Gross service dollars','$'],['as','4. Avg. service ticket','$',1],['retail','5. Gross retail dollars','$'],['ar','6. Avg. retail ticket','$',1],['pr','7. Retail % to service $','%',1],['pre','8. Guests pre-booked','n'],['pp','9. % guests pre-booked','%',1],['tips','10. Tips $','$'],['php','11. Potential hours (PHP)','n'],['rhp','12. Real hours (RHP)','n'],['pt','13. % of time booked','%',1]];
+const F={mid:'',mo:NOW.getMonth(),kind:''},sh={mid:'',wd:'',ok:''};
+const sel=(id,l,o,v)=>`<label class="f" for="${id}">${l}<select id="${id}">${o.map(([a,b])=>`<option value="${esc(a)}"${String(a)==String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+/* Date of weekday i in the week ending wd, or null when that day belongs to another month's row. */
+const dayAt=(wd,i)=>{const[y,m,d]=wd.split('-').map(Number),e=new Date(y,m-1,d),x=new Date(y,m-1,d-e.getDay()+i);return x<=e&&x.getMonth()==m-1?iso(x):null};
+const daysOf=wd=>DN.map((_,i)=>dayAt(wd,i)).filter(Boolean),noDays=wd=>Object.fromEntries(daysOf(wd).map(d=>[d,null]));
+const span=wd=>{const l=daysOf(wd);return us(l[0]).slice(0,-5)+(l.length>1?' to '+us(wd).slice(0,-5):'')};
+const dayHas=x=>!!x&&(!!x.note||DK.some(k=>x[k]!=null)),daily=(b,wd)=>daysOf(wd).some(d=>dayHas(b?.days?.[d]));
+const dSum=l=>{const o=add(l);o.tips=l.reduce((a,x)=>a+(+x?.tips||0),0);return o},dFull=o=>({...full(o),tips:o.tips||0});
+const weekFrom=(b,wd,days,mid)=>{const old=b?.weeks?.[wd],l=daysOf(wd).map(d=>d in days?days[d]:b?.days?.[d]).filter(dayHas);if(!l.length)return null;const v=add(l);for(const k of RK)v[k]=Math.round(v[k]*100)/100;v.rent=has(old)?+old.rent||0:+S.members[mid]?.rent||0;v.at=Date.now();v.m=newM(old,v);return v};
+const changes=(y,mid)=>entries(y).filter(e=>!mid||e.mid==mid).flatMap(e=>RAW.filter(([k])=>e.r.m?.[k]!=null).map(([k,l,t])=>({...e,l,t,was:e.r.m[k],now:+e.r[k]||0,at:e.r.at}))).sort((a,b)=>(b.at||0)-(a.at||0));
+function fixSheet(){const l=roster();if(!l.some(x=>x[0]==sh.mid))sh.mid=l.some(x=>x[0]==F.mid)?F.mid:l[0][0];const w=weeks(year);if(!w.includes(sh.wd))sh.wd=sh.wd?w.find(d=>d.slice(5,7)==sh.wd.slice(5,7)):w.find(d=>d>=iso(NOW))||w[0]}
+const shBook=()=>S.books[sh.mid+'_'+year];
+function paint(){if(!$('sh-st'))return;const b=shBook(),wk=b?.weeks?.[sh.wd],typed=has(wk)&&!daily(b,sh.wd)&&sh.ok!=sh.mid+sh.wd,ro=!unlocked||typed;
+ $('sh-note').innerHTML=typed?`<div class="note"><span>This week was entered as one weekly total. Daily numbers will replace that total.</span><button class="lnk" data-daily="1">Use daily numbers</button></div>`:'';
+ const hl=(td,v,t,m)=>{td.classList.toggle('hi',m===0);td.classList.toggle('hc',m>0);return m==null?'':m?'was '+fmt(m,t):'new'};
+ for(let i=0;i<7;i++){const d=dayAt(sh.wd,i);if(!d)continue;const x=b?.days?.[d],f=dayHas(x)&&dFull(dSum([x]));for(const[k,,t,c]of DL){if(c){$(`c-${k}-${i}`).textContent=f&&f[k]!=null?fmt(f[k],t):'';continue}
+   const e=$(`s-${k}-${i}`);e.readOnly=ro;const tip=k=='note'?'':hl(e.parentNode,x?.[k],t,x?.m?.[k]);e.title=tip;if(e!=document.activeElement||e.readOnly){e.value=x?.[k]??'';e.removeAttribute('aria-invalid')}}}
+ const l=daysOf(sh.wd).map(d=>b?.days?.[d]).filter(dayHas),T=typed?{...full(wk),tips:null}:l.length?dFull(dSum(l)):null,mk=has(wk)?marksOf([wk]):{};
+ for(const[k,,t,c]of DL){if(k=='note')continue;const e=$('t-'+k);e.textContent=T&&T[k]!=null?fmt(T[k],t):'–';if(!c){const n=hl(e,0,t,mk[k]);if(n){const q=document.createElement('small');q.textContent=n;e.append(q)}}}
+ const e=$('s-rent');e.readOnly=ro&&!typed||!unlocked;if(e!=document.activeElement||e.readOnly)e.value=has(wk)?wk.rent||'':S.members[sh.mid]?.rent||'';hl(e.parentNode,0,'$',mk.rent);
+ const mo=sh.wd.slice(0,7),all=Object.entries(b?.days||{}).filter(([d,x])=>d.startsWith(mo)&&dayHas(x)),by=DN.map((_,i)=>{const q=all.filter(([d])=>{const[y,m,n]=d.split('-');return new Date(y,m-1,n).getDay()==i}).map(q=>q[1]);return q.length?dFull(dSum(q)):null}),G=all.length?dFull(dSum(all.map(q=>q[1]))):null;
+ const cs=DL.slice(1);$('sh-g').innerHTML=G?table(`<tr class="h"><th scope="col">All weeks</th>${DN.map(n=>`<th scope="col">${n}</th>`).join('')}<th scope="col">Month totals</th></tr>`,cs.map(([k,l2,t,c])=>`<tr><th scope="row" style="text-align:left">${l2}</th>${by.map(q=>`<td class="${c?'c':''}">${q&&q[k]!=null?fmt(q[k],t):'–'}</td>`).join('')}<td class="${c?'c':''}"><b>${G[k]!=null?fmt(G[k],t):'–'}</b></td></tr>`).join('')):'<p class="mut">No daily numbers this month yet.</p>'}
+const st=(t,bad)=>{const e=$('sh-st');if(e){e.textContent=t;e.className=bad?'err':''}};
+async function cell(e){if(e.readOnly)return;const k=e.dataset.k,b=shBook(),mid=sh.mid,wd=sh.wd,id=mid+'_'+year,raw=e.value.trim();let v;
+ if(k=='note')v=raw||null;else{const t=raw.replace(/[$,\s]/g,'');v=t===''?null:Number(t);if(v!=null&&(!isFinite(v)||v<0)){e.setAttribute('aria-invalid',true);return st('That box needs a number, zero or more. For a day off, use the top row. Nothing was changed.',1)}if(v!=null)v=Math.round(v*100)/100}
+ e.removeAttribute('aria-invalid');let p;
+ if(k=='rent'){const old=b?.weeks?.[wd],n={...zero(),...(has(old)?Object.fromEntries(RK.map(q=>[q,+old[q]||0])):{}),rent:v||0,at:Date.now()};if(same(n.rent,has(old)?+old.rent||0:0))return;n.m=newM(old,n);p={weeks:{[wd]:n}}}
+ else{const d=dayAt(wd,+e.dataset.c),old=b?.days?.[d];if((old?.[k]??null)===v)return;const n={note:old?.note??null};for(const q of DK)n[q]=old?.[q]??null;n[k]=v;n.at=Date.now();n.m=newM(old,n,DK);p={days:{[d]:n},weeks:{[wd]:weekFrom(b,wd,{[d]:n},mid)}}}
+ st('Saving…');try{const go=put('books',id,p);paint();await go;st('Saved at '+new Date().toLocaleTimeString('en-US',{timeStyle:'short'})+'. The dashboard is updated.')}catch(x){st(why(x),1)}paint()}
+
+/* ---------- editing lock ---------- */
+let idle;const lock=()=>{if(!unlocked)return;document.activeElement?.blur?.();unlocked=false;clearTimeout(idle);if(!$('app').hidden)render()};
+const touch=()=>{if(!unlocked)return;clearTimeout(idle);idle=setTimeout(lock,15*60000)};
+for(const x of['pointerdown','keydown'])addEventListener(x,()=>touch(),true);
+const lockBar=()=>unlocked?`<div class="note"><span>Editing is unlocked. It locks after 15 minutes without use.</span><button class="lnk" data-lock="1">Lock now</button></div>`:`<div class="note lock"><span>View only. The authorized person can unlock this to enter numbers.</span><button class="btn" data-unlock="1">Unlock editing</button></div>`;
+const need=fn=>{if(cloud&&LISTS.some(l=>ready[l]!==true))return say('Your saved numbers are still loading. Try again in a moment.');if(unlocked)return fn();
+ dlg(`<h2>Unlock editing</h2><p style="margin:0">Enter the password for ${esc(S.account.email)}.</p>${pwf('u-pass','Password','current-password')}<p class="err" role="alert"></p><div class="row"><button class="btn">Unlock</button><button type="button" class="btn alt" data-x="1">Cancel</button></div>`,async()=>{const er=t=>D.querySelector('.err').textContent=t,p=$('u-pass').value;if(!p)return er('Enter the password.');if(await hash(p,S.account.salt)!=S.account.hash)return er('That password does not match.');unlocked=true;touch();D.close();render();setTimeout(fn,0)})};
 const addBtn='<button class="btn" data-wk="next">Add a week</button>';
 const PAGES={
- dashboard(){const y=year,m=NOW.getMonth(),r=monthRaw(y,m),c=named('Monthly Rent'),seen={},e=entries(y),lt=e.filter(x=>!S.members[x.mid].archived&&!seen[x.mid]&&(seen[x.mid]=1));
-  return`<h1>Dashboard, ${y} tracker</h1><div class="row">${addBtn}</div><h2>Current month summary (${MON[m]} ${y})</h2>`+table(`<tr class="h">${c.map(x=>`<th scope="col" style="position:static">${x[1]}</th>`).join('')}</tr>`,`<tr>${cells(r?full(r):full(zero()),c)}</tr>`)
-  +`<h2>Latest summaries for each staff</h2>`+(lt.length?`<p><button class="btn alt" data-go="all">View all</button></p>`+staffTable(lt):`<p>No weeks entered for ${y} yet. Tap Add a week to enter your first one.</p>${Object.keys(S.books).length?'':'<button class="btn alt" data-sample="1">Show me sample numbers</button>'}`)},
+ dashboard(){const y=year,m=F.mo,mid=S.members[F.mid]?F.mid:'',r=monthRaw(y,m,mid),c=named('Monthly Rent'),seen={},e=entries(y).filter(x=>!mid||x.mid==mid),lt=e.filter(x=>!S.members[x.mid].archived&&!seen[x.mid]&&(seen[x.mid]=1)),ch=changes(y,mid),some=ch.filter(x=>!F.kind||(F.kind=='c')==!!x.was);
+  return`<h1>Dashboard, ${y} tracker</h1>${lockBar()}<div class="fil">${sel('f-mid','Team member',[['','Everyone'],...roster().map(([i,x])=>[i,x.name])],mid)}${sel('f-mo','Month',MON.map((x,i)=>[i,x]),m)}</div><div class="row"><button class="btn" data-go="sheet">Enter daily numbers</button><button class="btn alt" data-wk="next"${mid?` data-m="${esc(mid)}"`:''}>Add a week total</button></div>
+  <h2>Month summary (${MON[m]} ${y})</h2>`+table(`<tr class="h">${c.map(x=>`<th scope="col" style="position:static">${x[1]}</th>`).join('')}</tr>`,`<tr>${cells(r?full(r):full(zero()),c,'',marksOf(monthRecs(y,m,mid)))}</tr>`)
+  +`<h2>Latest summaries for each staff</h2>`+(lt.length?`<p><button class="btn alt" data-go="all">View all</button></p>`+staffTable(lt):`<p>No weeks entered for ${y} yet. Enter daily numbers, or import your spreadsheet from the Daily Sheet page.</p>${Object.keys(S.books).length?'':'<button class="btn alt" data-sample="1">Show me sample numbers</button>'}`)
+  +(ch.length?`<h2>New and changed numbers (${ch.length})</h2><p class="mut">Everything entered since the last review, newest first.</p><div class="fil">${sel('f-kind','Show',[['','New and changed'],['i','New only'],['c','Changed only']],F.kind)}</div>`+(some.length?table(`<tr class="h"><th scope="col">Week</th><th scope="col">Number</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">Name</th><th scope="col">Entered</th></tr>`,some.slice(0,120).map(x=>`<tr><th scope="row"><button class="d" data-open="${x.d}" data-m="${esc(x.mid)}">${us(x.d)}</button></th><td>${x.l}</td><td>${x.was?fmt(x.was,x.t):'–'}</td><td class="${x.was?'hc':'hi'}">${fmt(x.now,x.t)}<small>${x.was?'changed':'new'}</small></td><td>${esc(S.members[x.mid].name)}</td><td>${esc(when(x.at))}</td></tr>`).join('')):'<p>None of that kind.</p>')+(some.length>120?`<p class="mut">Showing the newest 120 of ${some.length}.</p>`:'')+`<p style="margin-top:14px"><button class="btn alt" data-review="1">Mark all as reviewed</button></p>`:'')},
+ sheet(){if(!roster().length)return'<h1>Daily Sheet</h1><p>Add a team member first, then enter their days here.</p><button class="btn" data-go="team">Go to Team</button>';fixSheet();const mo=+sh.wd.slice(5,7)-1,ws=weeks(year).filter(d=>+d.slice(5,7)==mo+1);
+  return`<h1>Daily Sheet, ${year}</h1>${lockBar()}<div class="fil">${sel('sh-m','Team member',roster().map(([i,x])=>[i,x.name]),sh.mid)}${sel('sh-mo','Month',MON.map((x,i)=>[i,x]),mo)}${sel('sh-w','Week',ws.map((d,i)=>[d,`Week ${i+1}: ${span(d)}`]),sh.wd)}</div>
+  <div id="sh-note"></div><div class="tw day" tabindex="0" role="region" aria-label="Daily numbers"><table><thead><tr class="h"><th scope="col">Week ${ws.indexOf(sh.wd)+1}</th>${DN.map((n,i)=>{const d=dayAt(sh.wd,i);return`<th scope="col">${n}<br>${d?us(d).slice(0,-5):'&nbsp;'}</th>`}).join('')}<th scope="col">Week<br>totals</th></tr></thead><tbody>
+  ${DL.map(([k,l,,f])=>`<tr><th scope="row">${l}</th>${DN.map((n,i)=>dayAt(sh.wd,i)?f?`<td class="c" id="c-${k}-${i}"></td>`:`<td><input id="s-${k}-${i}" data-k="${k}" data-c="${i}" aria-label="${l}, ${n}" autocomplete="off" ${k=='note'?'maxlength="24"':'inputmode="decimal"'}></td>`:'<td class="x"></td>').join('')}<td class="${f?'c':'s'}" id="t-${k}"></td></tr>`).join('')}
+  <tr><th scope="row">Weekly rent</th><td class="x" colspan="7"></td><td><input id="s-rent" data-k="rent" aria-label="Weekly rent" inputmode="decimal" autocomplete="off"></td></tr></tbody></table></div>
+  <p id="sh-st" role="status" style="margin:12px 0;min-height:24px"></p><div class="row"><button class="btn alt" data-step="-1">Previous week</button><button class="btn alt" data-step="1">Next week</button><button class="btn alt" data-ximp="1">Import Excel workbook</button></div><h2>${MON[mo]} grand total</h2><div id="sh-g"></div>`},
  all(){const e=entries(year);return`<h1>All weekly summaries, ${year}</h1><p><button class="lnk" data-go="dashboard">Back to dashboard</button></p>`+(e.length?staffTable(e):'<p>No weeks entered for this year yet.</p>')},
  week:()=>`<h1>Salon Summary by Week, ${year}</h1><p class="mut">Tap a date to enter or change that week. Lavender columns are calculated for you.</p><div class="row" style="margin-bottom:14px">${addBtn}</div>`+weekTable(year),
  month:()=>`<h1>Salon Summary by Month, ${year}</h1><p class="mut">Adds up your weekly entries.</p>`+monthTable(year),
@@ -227,7 +291,7 @@ const PAGES={
  <h2>Copy your numbers in or out</h2><p>The spreadsheet file opens in Excel or Google Sheets. To bring numbers in, use the same columns: Staff, Week Ending, then the eight numbers.</p><div class="row"><button class="btn alt" data-csv="1">Download spreadsheet</button><button class="btn alt" data-imp="1">Import numbers</button></div>`}
 };
 function render(){if($('app').hidden)return;const[k,...r]=route.split('-'),old=[...document.querySelectorAll('.tw')].map(e=>[e.scrollLeft,e.scrollTop]),key=route+year;
- $('main').innerHTML=(S.members.sample?'<div class="note"><span>Sample numbers are showing, so you can look around.</span><button class="lnk" data-unsample="1">Remove sample numbers</button></div>':'')+(cloud?'':'<div class="note">Numbers are saved in this browser only, on this device.</div>')+PAGES[k](r.join('-'));
+ $('main').innerHTML=(S.members.sample?'<div class="note"><span>Sample numbers are showing, so you can look around.</span><button class="lnk" data-unsample="1">Remove sample numbers</button></div>':'')+(cloud?'':'<div class="note">Numbers are saved in this browser only, on this device.</div>')+PAGES[k](r.join('-'));if(k=='sheet')paint();
  if(shown==key)document.querySelectorAll('.tw').forEach((e,i)=>old[i]&&([e.scrollLeft,e.scrollTop]=old[i]));shown=key;
  const cur=k=='all'?'dashboard':k=='member'||k=='archived'?'team':k;$('nav').innerHTML=NAV.map(([a,l])=>`<button data-nav="${a}"${a==cur?' aria-current="page"':''}>${l}</button>`).join('');
  $('foot').textContent=(S.account.salon||S.account.name)+' · ChairLedger'}
@@ -238,14 +302,14 @@ addEventListener('popstate',()=>{const r=location.hash.slice(1);if(r!=route&&S.a
 const menu=o=>{$('nav').classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o)};
 $('burger').onclick=()=>menu(!$('nav').classList.contains('open'));
 $('yr').onchange=e=>{year=+e.target.value;render()};
-function open_(){$('gate').hidden=true;$('app').hidden=false;if(!watching){watching=true;for(const l of LISTS)store.watch(l,o=>{S[l]=o;if(route!='account')render()});
+function open_(){$('gate').hidden=true;$('app').hidden=false;if(!watching){watching=true;for(const l of LISTS)store.watch(l,o=>{base[l]=o;calc(l);if(route=='sheet'&&$('sh-st')&&l!='members')paint();else if(route!='account')render()});
   if(cloud)setTimeout(()=>{if(LISTS.some(l=>!ready[l]))say('Your saved numbers are slow to load. They will appear when the connection is back.')},10000)}
  const h=location.hash.slice(1);if(h&&valid(h))route=h;render()}
-function signout(){LS.del('chairledger.sid');S.account=null;route='dashboard';menu(false);try{history.replaceState(null,'','#dashboard')}catch{}$('main').innerHTML='';$('app').hidden=true;$('gate').hidden=false;gate('login')}
+function signout(){unlocked=false;LS.del('chairledger.sid');S.account=null;route='dashboard';menu(false);try{history.replaceState(null,'','#dashboard')}catch{}$('main').innerHTML='';$('app').hidden=true;$('gate').hidden=false;gate('login')}
 
 /* ---------- dialogs ---------- */
 const D=$('dlg');let draft=null;
-D.addEventListener('close',()=>{D.innerHTML='';draft=null});
+D.addEventListener('close',()=>{if(D.open)return;D.innerHTML='';draft=null});
 const dlg=(h,submit)=>{D.innerHTML=`<form novalidate>${h}</form>`;const f=D.firstChild;f.onsubmit=async e=>{e.preventDefault();const b=[...f.querySelectorAll('.btn')];b.forEach(x=>x.disabled=true);try{await submit(e.submitter)}catch(x){const p=f.querySelector('.err');if(p)p.textContent=x?.code?why(x):'Something went wrong. Try again.';if(!x?.code)console.error(x)}finally{b.forEach(x=>x.disabled=false)}};if(!D.open)D.showModal()};
 const END='<p class="err" role="alert"></p>',CAN='<button type="button" class="btn alt" data-x="1">Cancel</button>';
 const ask=(t,p,y,fn)=>dlg(`<h2>${t}</h2><p>${p}</p>${END}<div class="row"><button class="btn red">${y}</button>${CAN}</div>`,async()=>{await fn();D.close()});
@@ -260,30 +324,33 @@ function weekDlg(d,mid,keep){const act=roster();if(!act.length){say('Add a team 
  if(d=='next')d=next(mid);
  const y=year,opts=()=>`<option value="bench">Benchmark (a typical week to beat)</option>`+weeks(y).map(x=>`<option value="${x}">${us(x)}${has(bk($('w-m')?.value||mid).weeks?.[x])?' ✓':''}</option>`).join('');
  dlg(`<h2>Weekly numbers, ${y}</h2><div class="g2"><label class="f" for="w-m">Team member<select id="w-m">${people.map(([i,m])=>`<option value="${esc(i)}">${esc(m.name)}</option>`).join('')}</select></label><label class="f" for="w-d">Week ending<select id="w-d"></select></label></div>
- <div class="g2">${RAW.map(([k,l])=>num('w-'+k,l)).join('')}</div><dl class="pv" id="w-pv"></dl><p class="mut" id="w-warn" style="margin:0"></p>${END}<div class="row"><button class="btn" value="s">Save</button><button class="btn alt" value="n" id="w-n">Save, then next week</button><button type="button" class="lnk" id="w-del">Clear this week</button><button type="button" class="lnk" data-x="1">Cancel</button></div>`,async b=>{
+ <div class="note" id="w-day" style="margin:0" hidden><span>These totals come from the Daily Sheet, so change them there. You can change the rent here.</span><button type="button" class="lnk" id="w-open">Open daily sheet</button></div><div class="g2">${RAW.map(([k,l])=>num('w-'+k,l)).join('')}</div><dl class="pv" id="w-pv"></dl><p class="mut" id="w-warn" style="margin:0"></p>${END}<div class="row"><button class="btn" value="s">Save</button><button class="btn alt" value="n" id="w-n">Save, then next week</button><button type="button" class="lnk" id="w-del">Clear this week</button><button type="button" class="lnk" data-x="1">Cancel</button></div>`,async b=>{
   const v=read(RAW,'w-'),m=$('w-m').value,wd=$('w-d').value;if(!v)return;if(!has(v)){D.querySelector('.err').textContent='Enter at least one number, or tap Cancel.';return}
-  v.at=Date.now();await timed(store.merge('books',m+'_'+y,wd=='bench'?{bench:v}:{weeks:{[wd]:v}}));say('Saved '+(wd=='bench'?'benchmark':'week ending '+us(wd))+'.');dirty=false;
+  v.at=Date.now();v.m=newM(rec(),v);await put('books',m+'_'+y,wd=='bench'?{bench:v}:{weeks:{[wd]:v}});say('Saved '+(wd=='bench'?'benchmark':'week ending '+us(wd))+'.');dirty=false;
   const w=weeks(y),i=w.indexOf(wd);if(b?.value=='n'&&i>=0&&w[i+1]){$('w-d').innerHTML=opts();$('w-d').value=w[i+1];load();$('w-rent').focus();D.scrollTop=0}else D.close()});
  let dirty=false;$('w-m').value=mid;$('w-d').innerHTML=opts();$('w-d').value=d;
  const rec=()=>$('w-d').value=='bench'?bk($('w-m').value).bench:bk($('w-m').value).weeks?.[$('w-d').value];
  const pv=()=>{const o={};for(const[k]of RAW)o[k]=Number($('w-'+k).value.replace(/[$,\s]/g,''))||0;const f=full(o);$('w-pv').innerHTML=COL.filter(c=>c[3]).map(([k,l,t])=>`<div><dt>${l}</dt><dd>${fmt(f[k],t)}</dd></div>`).join('');
   $('w-warn').textContent=o.pre>o.guests?'More guests pre-booked than total guests. You can still save it.':o.nu>o.guests?'More new guests than total guests. You can still save it.':'';draft={y,mid:$('w-m').value,d:$('w-d').value,v:dirty?Object.fromEntries(RAW.map(([k])=>[k,$('w-'+k).value])):null}};
- const load=()=>{const r=rec();for(const[k]of RAW)$('w-'+k).value=has(r)?(r[k]||''):k=='rent'?(+S.members[$('w-m').value]?.rent||''):'';$('w-del').hidden=!has(r);$('w-n').hidden=$('w-d').value=='bench';dirty=false;pv()};
+ const ro=()=>{const x=$('w-d').value!='bench'&&daily(bk($('w-m').value),$('w-d').value);for(const k of RK)$('w-'+k).readOnly=x&&k!='rent';$('w-day').hidden=!x};
+ const load=()=>{const r=rec();for(const[k]of RAW)$('w-'+k).value=has(r)?(r[k]||''):k=='rent'?(+S.members[$('w-m').value]?.rent||''):'';$('w-del').hidden=!has(r);$('w-n').hidden=$('w-d').value=='bench';dirty=false;ro();pv()};
  /* Numbers already typed move along when the newly picked week is empty. */
- const sw=()=>{if(dirty&&!has(rec())){$('w-del').hidden=true;$('w-n').hidden=$('w-d').value=='bench';pv()}else load()};
+ const sw=()=>{if(dirty&&!has(rec())){ro();$('w-del').hidden=true;$('w-n').hidden=$('w-d').value=='bench';pv()}else load()};
  $('w-m').onchange=()=>{const v=$('w-d').value;$('w-d').innerHTML=opts();$('w-d').value=v;sw()};$('w-d').onchange=sw;
  D.firstChild.oninput=e=>{if(e.target.matches('input')){dirty=true;pv()}};
- $('w-del').onclick=async()=>{const m=$('w-m').value,wd=$('w-d').value;try{await timed(store.merge('books',m+'_'+y,wd=='bench'?{bench:null}:{weeks:{[wd]:null}}));D.close();say('Cleared.')}catch(x){D.querySelector('.err').textContent=why(x)}};
+ $('w-open').onclick=()=>{const m=$('w-m').value,d=$('w-d').value;D.close();openSheet(m,d)};
+ $('w-del').onclick=async()=>{const m=$('w-m').value,wd=$('w-d').value;try{await put('books',m+'_'+y,wd=='bench'?{bench:null}:{weeks:{[wd]:null},days:noDays(wd)});D.close();say('Cleared.')}catch(x){D.querySelector('.err').textContent=why(x)}};
  load();if(keep){for(const[k]of RAW)$('w-'+k).value=keep[k]??'';dirty=true;pv()}}
 
 function monthDlg(y,m){const k=pad(m+1),r=yRaw(y,m)||{},t=monthRaw(y,m),K=[['rent','Rental dollars'],['svc','Gross service dollars'],['retail','Gross retail dollars'],['certs','Certificates sold ($)'],['nu','New guests'],['guests','Total guests']];
  dlg(`<h2>${MON[m]} ${y}</h2><p class="mut" style="margin:0">${t?'These come from your weekly entries. If you change anything but certificates, your typed numbers are used for this month on this page.':'No weekly entries this month, so type the month totals here.'}</p><div class="g2">${K.map(([a,l])=>num('m-'+a,l,r[a])).join('')}</div>${END}<div class="row"><button class="btn">Save</button>${CAN}</div>`,async()=>{
   const v=read(K,'m-');if(!v)return;const same=t&&K.every(([a])=>a=='certs'||Math.abs(v[a]-t[a])<.005);
-  const any=K.some(([a])=>v[a]);await timed(store.merge('years',String(y),{months:{[k]:same?{manual:false,certs:v.certs}:any?{manual:true,...v}:{manual:false,certs:0}}}));D.close();say('Saved.')})}
+  const any=K.some(([a])=>v[a]);await put('years',String(y),{months:{[k]:same?{manual:false,certs:v.certs}:any?{manual:true,...v}:{manual:false,certs:0}}});D.close();say('Saved.')})}
 
+function openSheet(m,d){if(S.members[m]?.archived){say('Restore this team member to edit their daily sheet.');return}sh.mid=m;sh.wd=d;if(route=='sheet')render();else go('sheet')}
 function memDlg(id){const m=S.members[id]||{};dlg(`<h2>${id?'Edit':'Add new'} team member</h2>${fld('t-name','Name',{v:m.name})}${fld('t-role','Role',{v:m.role,sub:'such as Hair Designer'})}<div class="g2">${num('t-price','Base service price ($)',m.price)}${num('t-rent','Usual weekly rent ($)',m.rent)}</div>${END}<div class="row"><button class="btn">Save</button>${CAN}</div>`,async()=>{
   const name=$('t-name').value.trim();if(!name){D.querySelector('.err').textContent='Enter a name.';$('t-name').focus();return}
-  const v=read([['price','Base service price'],['rent','Usual weekly rent']],'t-');if(!v)return;await timed(store.merge('members',id||'m'+Date.now().toString(36),{name,role:$('t-role').value.trim(),...v,archived:!!m.archived}));D.close();say('Saved.')})}
+  const v=read([['price','Base service price'],['rent','Usual weekly rent']],'t-');if(!v)return;await put('members',id||'m'+Date.now().toString(36),{name,role:$('t-role').value.trim(),...v,archived:!!m.archived});D.close();say('Saved.')})}
 
 /* ---------- files ---------- */
 async function save(name,data){try{if(window.claude){if(!dl)return say('This view cannot save files. Open the page in a browser to do that.');await dl.save({filename:name,data});say('Saved '+name+'.')}
@@ -294,7 +361,8 @@ async function print_(){const ts=[...document.querySelectorAll('.tw table')];if(
   const p=new jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'letter'}),clean=s=>s.replace(/−/g,'-').replace(/–/g,'-').replace(/\s+/g,' ').trim();
   p.setFontSize(17);p.text(clean($('main').querySelector('h1').textContent),28,36);p.setFontSize(10);p.text(clean($('foot').textContent.split(' · ')[0]),28,51);let y=64;
   for(const t of ts){const h=[...$('main').querySelectorAll('h2')].filter(e=>e.compareDocumentPosition(t)&4).pop();if(h){if(y>520){p.addPage();y=36}p.setFontSize(12);p.text(clean(h.textContent),28,y+12);y+=20}
-   const conv=tr=>[...tr.cells].map(c=>({content:clean(c.textContent),colSpan:c.colSpan,styles:tr.className=='h'?{fillColor:[84,35,127],textColor:255,fontStyle:'bold'}:tr.className=='t'?{fillColor:[185,213,165],fontStyle:'bold',textColor:c.classList.contains('n')?[179,0,27]:20}:tr.className=='q'?{halign:'left',fontStyle:'bold',fillColor:[245,242,248]}:{fillColor:c.classList.contains('c')?[228,223,248]:255,textColor:c.classList.contains('n')?[179,0,27]:20}}));
+   const tx=c=>{const i=c.querySelector('input');if(i)return i.value;const k=c.cloneNode(true);k.querySelectorAll('small').forEach(q=>q.remove());return k.innerHTML.includes('<br>')?k.innerHTML.replace('<br>',' ').replace('&nbsp;',''):k.textContent},hl=c=>c.classList.contains('hc')?[255,217,122]:c.classList.contains('hi')?[181,227,255]:null;
+   const conv=tr=>[...tr.cells].map(c=>({content:clean(tx(c)),colSpan:c.colSpan,styles:tr.className=='h'?{fillColor:[84,35,127],textColor:255,fontStyle:'bold'}:tr.className=='t'?{fillColor:hl(c)||[185,213,165],fontStyle:'bold',textColor:c.classList.contains('n')?[179,0,27]:20}:tr.className=='q'?{halign:'left',fontStyle:'bold',fillColor:[245,242,248]}:{fillColor:hl(c)||(c.classList.contains('c')?[228,223,248]:255),textColor:c.classList.contains('n')?[179,0,27]:20}}));
    p.autoTable({startY:y,head:[...t.tHead.rows].map(conv),body:[...t.tBodies[0].rows].map(conv),theme:'grid',margin:28,styles:{fontSize:6.5,cellPadding:2.5,halign:'right',lineColor:90,lineWidth:.4,textColor:20,overflow:'linebreak'},headStyles:{fillColor:255,textColor:20}});y=p.lastAutoTable.finalY+18}
   await save('ChairLedger '+route.split('-')[0]+' '+year+'.pdf',p.output('blob'))}catch(e){console.error(e);say('The PDF could not be made. Try again.')}}
 const HEAD=['Staff','Week Ending',...RAW.map(r=>r[1])];
@@ -309,9 +377,31 @@ function impDlg(){dlg(`<h2>Import numbers</h2><p style="margin:0">Choose a CSV f
    let y,key;const b=/^benchmark\s+(\d{4})$/i.exec(w),a=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(w),z=/^(\d{4})-(\d\d)-(\d\d)$/.exec(w);
    if(b)y=b[1];else if(a||z){key=a?a[3]+'-'+pad(a[1])+'-'+pad(a[2]):w;y=key.slice(0,4);if(+y<2012||+y>THIS+1||!weeks(+y).includes(key))return er(at+w+' is not a week ending date. Weeks end on a Saturday or the last day of a month.')}else return er(at+'the week ending date should look like 1/3/'+THIS+'.');
    const v={at:Date.now()};for(const[j,[k,l]]of RAW.entries()){const x=Number((r[j+2]||'0').replace(/[$,\s]/g,'')||0);if(!isFinite(x)||x<0)return er(at+l+' is not a number.');v[k]=x}
-   const L=name.toLowerCase(),id=ids[L]??=(mk['m'+Date.now().toString(36)+i]={name,role:'',price:0,rent:0,archived:false},'m'+Date.now().toString(36)+i),B=bk[id+'_'+y]??={};if(b)B.bench=v;else(B.weeks??={})[key]=v;n++}
-  for(const i in mk)await timed(store.merge('members',i,mk[i]));for(const i in bk)await timed(store.merge('books',i,bk[i]));D.close();say(`Imported ${n} row${n==1?'':'s'}.`)});
+   const L=name.toLowerCase(),id=ids[L]??=(mk['m'+Date.now().toString(36)+i]={name,role:'',price:0,rent:0,archived:false},'m'+Date.now().toString(36)+i),B=bk[id+'_'+y]??={};const ob=S.books[id+'_'+y];v.m=newM(b?ob?.bench:ob?.weeks?.[key],v);if(b)B.bench=v;else{(B.weeks??={})[key]=v;B.days={...B.days,...noDays(key)}}n++}
+  for(const i in mk)await put('members',i,mk[i]);for(const i in bk)await put('books',i,bk[i]);D.close();say(`Imported ${n} row${n==1?'':'s'}.`)});
  $('i-f').onchange=async e=>{const f=e.target.files[0];if(f)$('i-t').value=await f.text()}}
+
+/* Reads an .xlsx without a library: unzip, then the sheet XML. */
+async function xlsx(buf){const v=new DataView(buf),u=new Uint8Array(buf),T=new TextDecoder(),Z={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw Error('zip');let p=v.getUint32(e+16,true);
+ for(let i=v.getUint16(e+10,true);i--;){const n=v.getUint16(p+28,true);Z[T.decode(u.subarray(p+46,p+46+n))]=[v.getUint16(p+10,true),v.getUint32(p+20,true),v.getUint32(p+42,true)];p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+ const xml=async f=>{const z=Z[f];if(!z)return null;const o=z[2]+30+v.getUint16(z[2]+26,true)+v.getUint16(z[2]+28,true),d=u.subarray(o,o+z[1]);const t=z[0]?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():T.decode(d);return new DOMParser().parseFromString(t,'text/xml')};
+ const q=(d,n)=>d?[...d.getElementsByTagNameNS('*',n)]:[],txt=x=>q(x,'t').filter(t=>t.parentNode.localName!='rPh').map(t=>t.textContent).join('');
+ const wb=await xml('xl/workbook.xml'),rel=Object.fromEntries(q(await xml('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')])),ss=q(await xml('xl/sharedStrings.xml'),'si').map(txt),out=[];
+ for(const s of q(wb,'sheet')){const t=rel[s.getAttribute('r:id')];if(!t)continue;const c={};for(const x of q(await xml(t[0]=='/'?t.slice(1):'xl/'+t),'c')){const ty=x.getAttribute('t'),w=q(x,'v')[0]?.textContent;const val=ty=='inlineStr'?txt(x):w==null||ty=='e'?null:ty=='s'?ss[w]:ty=='str'?w:Number(w);if(val!=null&&val!=='')c[x.getAttribute('r')]=val}out.push({name:s.getAttribute('name'),c})}return out}
+const OFF={guests:1,nu:2,svc:3,retail:5,pre:8,tips:10,php:11,rhp:12};
+function readDaily(sheets){const days={},odd=[];let tabs=0;for(const{name,c}of sheets){const mi=MON.findIndex(m=>new RegExp('\\b'+m.slice(0,3),'i').test(name)||new RegExp('^'+m.slice(0,3),'i').test(String(c.K1||'')));if(mi<0)continue;const y=+(/20\d\d/.exec(name)?.[0]||year);if(y<2012||y>THIS+1)continue;const ws=weeks(y).filter(d=>+d.slice(5,7)==mi+1);let n=0;
+  for(let r=1;r<=200;r++){if(!/^\s*week\s*\d/i.test(String(c['A'+r]||''))||!/guest/i.test(String(c['B'+(r+1)]||'')))continue;let wd=ws[n++];const s=c['C'+r];if(typeof s=='number'){const d=new Date(Date.UTC(1899,11,30)+Math.round(s)*864e5).toISOString().slice(0,10);if(ws.includes(d))wd=d}
+   DN.forEach((dn,i)=>{const col='EFGHIJK'[i],x={note:null};let any=false;for(const k of DK){const z=c[col+(r+OFF[k])];x[k]=null;if(typeof z=='number'&&z>=0){x[k]=Math.round(z*100)/100;any=true}else if(typeof z=='string'&&z.trim()&&!x.note){x.note=z.trim().slice(0,24);any=true}else if(z!=null&&typeof z=='number')odd.push(name+', cell '+col+(r+OFF[k]))}
+    if(!any)return;const d=wd&&dayAt(wd,i);if(d)days[d]=x;else if(DK.some(k=>x[k]))odd.push(`${name}, ${dn} column of week ${n}`)})}
+  if(n)tabs++}return{days,odd,tabs}}
+function xDlg(){const l=roster();if(!l.length)return go('team');fixSheet();let got=null;
+ dlg(`<h2>Import Excel workbook</h2><p style="margin:0">Choose your daily workbook with one tab for each month. Days in the file replace the same days here.</p>${sel('x-m','Whose numbers are these?',l.map(([i,m])=>[i,m.name]),sh.mid)}<label class="f" for="x-f">Excel file (.xlsx)<input id="x-f" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="x-p"></div><p class="err" role="alert"></p><div class="row"><button class="btn">Import</button><button type="button" class="btn alt" data-x="1">Cancel</button></div>`,async()=>{
+  if(!got)return D.querySelector('.err').textContent='Choose a file first.';const mid=$('x-m').value,by={};for(const d in got.days)(by[d.slice(0,4)]??={})[d]=got.days[d];
+  for(const y in by){const b=S.books[mid+'_'+y],p={days:{},weeks:{}};for(const d in by[y]){const n={...by[y][d],at:Date.now()};n.m=newM(b?.days?.[d],n,DK);p.days[d]=n}for(const w of weeks(+y))if(daysOf(w).some(d=>p.days[d]))p.weeks[w]=weekFrom(b,w,p.days,mid);await put('books',mid+'_'+y,p)}
+  const ys=Object.keys(by);if(!ys.includes(String(year))){year=+ys[0];$('yr').value=year}sh.mid=mid;F.mid='';D.close();go('dashboard');say('Imported. New and changed numbers are highlighted.')});
+ const show=()=>{if(!got)return;const ks=Object.keys(got.days).sort(),t=dSum(Object.values(got.days));$('x-p').innerHTML=`<div class="note" style="margin:0"><span>Found ${ks.length} days across ${got.tabs} month tabs, ${us(ks[0])} to ${us(ks.at(-1))}: ${fmt(t.svc,'$')} service, ${fmt(t.retail,'$')} retail, ${t.guests} guests.${got.odd.length?` Left out, because they do not fit their week: ${esc(got.odd.slice(0,6).join('; '))}${got.odd.length>6?` and ${got.odd.length-6} more`:''}.`:''}</span></div>`};
+ $('x-f').onchange=async e=>{const er=D.querySelector('.err'),f=e.target.files[0];got=null;er.textContent='';$('x-p').innerHTML='';if(!f)return;try{const r=readDaily(await xlsx(await f.arrayBuffer()));if(!Object.keys(r.days).length)er.textContent='No daily numbers were found. The tabs should be named by month and laid out like the daily sheet.';else{got=r;show()}}catch(x){console.warn(x);er.textContent='That file could not be read. Save it as an Excel .xlsx file and try again.'}}}
+const review=async()=>{const M=Object.fromEntries([...RK,'tips'].map(k=>[k,null])),mid=S.members[F.mid]?F.mid:'';for(const[k,b]of Object.entries(S.books)){if(!k.endsWith('_'+year)||mid&&k!=mid+'_'+year)continue;const p={};for(const g of['weeks','days'])for(const d in b[g]||{})if(b[g][d]?.m&&Object.values(b[g][d].m).some(x=>x!=null))(p[g]??={})[d]={m:M};if(Object.keys(p).length)await put('books',k,p)}say('Marked as reviewed. Highlights are cleared.');render()};
 
 async function sample(){const mk=(y,g)=>{let s=y;const rnd=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();const o={},lim=iso(NOW);let p=null;for(const d of weeks(y)){if(d>lim)break;const days=p?Math.min(7,(new Date(d)-new Date(p))/864e5):7;p=d;const f=days/7,gu=Math.max(2,Math.round((15+rnd()*9)*f)),svc=Math.round(gu*(88+rnd()*38)*g/5)*5,php=Math.round(34*f*2)/2||1;o[d]={rent:120,svc,retail:Math.round(svc*(.12+rnd()*.14)*100)/100,guests:gu,nu:Math.round(rnd()*3),pre:Math.round(gu*(.74+rnd()*.25)),php,rhp:Math.round(php*(.78+rnd()*.22)*2)/2,at:new Date(d+'T17:30').getTime()}}return o};
  await timed(store.set('members','sample',{name:'Sample Stylist',role:'Hair Designer',price:65,rent:120,archived:false}));
@@ -322,26 +412,33 @@ const wipe=async id=>{for(const k of Object.keys(S.books))if(k.slice(0,-5)==id)a
 $('nav').onclick=e=>{const n=e.target.dataset.nav;if(!n)return;if(n=='signout')signout();else if(n=='print'){menu(false);print_()}else go(n)};
 D.addEventListener('click',e=>{if(e.target.dataset.x)D.close()});
 $('main').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;try{
- if(s.go)go(s.go);else if(s.wk){const mid=s.m||(route.startsWith('member-')?route.slice(7):'');weekDlg(s.wk,mid)}
- else if(s.mo){const[y,m]=s.mo.split('-');monthDlg(+y,+m)}
+ if(s.go){if(s.go=='sheet'&&route=='dashboard'&&F.mid)sh.mid=F.mid;go(s.go)}else if(s.wk){const mid=s.m||(route.startsWith('member-')?route.slice(7):'');need(()=>weekDlg(s.wk,mid))}
+ else if(s.mo){const[y,m]=s.mo.split('-');need(()=>monthDlg(+y,+m))}
+ else if(s.lock)lock();else if(s.unlock)need(()=>{});else if(s.open)daily(S.books[s.m+'_'+year],s.open)?openSheet(s.m,s.open):need(()=>weekDlg(s.open,s.m));
+ else if(s.daily)need(()=>{sh.ok=sh.mid+sh.wd;paint()});else if(s.step){const w=weeks(year),i=w.indexOf(sh.wd)+ +s.step;if(w[i]){sh.wd=w[i];render()}else say('That is the end of '+year+'. Pick another year at the top.')}
+ else if(s.ximp)need(xDlg);else if(s.review)need(()=>ask('Mark these numbers as reviewed?','The highlights will be cleared. Your numbers stay the same.','Clear highlights',review))
  else if('mem'in s)memDlg(s.mem);
- else if(s.arch){const a=!S.members[s.arch].archived;await timed(store.merge('members',s.arch,{archived:a}));say(a?'Moved to archived team.':'Restored to the team.')}
- else if(s.kill)ask('Delete '+esc(S.members[s.kill].name)+'?','This also deletes every week entered for them. It cannot be undone.','Delete for good',()=>wipe(s.kill));
- else if(s.fresh)ask('Refresh '+s.fresh+' with tracker data?','This removes the monthly numbers you typed by hand. Certificates sold are kept.','Refresh',()=>{const o={};for(const[k,v]of Object.entries(S.years[s.fresh]?.months||{}))if(v?.manual)o[k]={manual:false};return timed(store.merge('years',s.fresh,{months:o}))});
+ else if(s.arch){const a=!S.members[s.arch].archived;await put('members',s.arch,{archived:a});say(a?'Moved to archived team.':'Restored to the team.')}
+ else if(s.kill)need(()=>ask('Delete '+esc(S.members[s.kill].name)+'?','This also deletes every week entered for them. It cannot be undone.','Delete for good',()=>wipe(s.kill)));
+ else if(s.fresh)need(()=>ask('Refresh '+s.fresh+' with tracker data?','This removes the monthly numbers you typed by hand. Certificates sold are kept.','Refresh',()=>{const o={};for(const[k,v]of Object.entries(S.years[s.fresh]?.months||{}))if(v?.manual)o[k]={manual:false};return put('years',s.fresh,{months:o})}));
  else if(s.sample){t.disabled=true;await sample()}else if(s.unsample){t.disabled=true;await wipe('sample')}
- else if(s.csv)csv();else if(s.imp)impDlg()}catch(x){t.disabled=false;say(x?.code?why(x):'Something went wrong. Try again.')}});
+ else if(s.csv)csv();else if(s.imp)need(impDlg)}catch(x){t.disabled=false;say(x?.code?why(x):'Something went wrong. Try again.')}});
+$('main').addEventListener('change',e=>{const t=e.target,v=t.value;if(t.dataset.k)return cell(t);
+ if(t.id=='f-mid')F.mid=v;else if(t.id=='f-mo')F.mo=+v;else if(t.id=='f-kind')F.kind=v;else if(t.id=='sh-m')sh.mid=v;else if(t.id=='sh-mo')sh.wd=weeks(year).find(d=>+d.slice(5,7)==+v+1);else if(t.id=='sh-w')sh.wd=v;else return;const id=t.id;render();$(id)?.focus()});
+$('main').addEventListener('click',e=>{const t=e.target;if(!t.dataset?.k||!t.readOnly)return;if(!unlocked)need(()=>$(t.id)?.focus());else say('Tap Use daily numbers first.')});
+$('main').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset?.k||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const l=[...document.querySelectorAll(`.day input[data-c="${t.dataset.c}"]`)],n=l[l.indexOf(t)+(e.key=='ArrowUp'?-1:1)];if(n)n.focus();else t.blur()});
 $('main').addEventListener('submit',async e=>{e.preventDefault();const er=t=>$('a-err').textContent=t,mail=$('a-mail').value.trim().toLowerCase(),name=$('a-name').value.trim(),p=$('a-pass').value;er('');
  if(!name)return er('Enter your name.');if(!mailOk(mail))return er('Enter a full email address.');if(p&&p.length<8)return er('Use at least 8 characters for the password.');
  const b=e.submitter;if(b)b.disabled=true;try{const n={...S.account,name,salon:$('a-salon').value.trim(),email:mail,...(p?await newPass(p):{})};await timed(store.saveAccount(n));const kept=LS.get('chairledger.sid');S.account=n;try{LS.set('chairledger.mail',mail);if(kept)LS.set('chairledger.sid',n.sid)}catch{}render();say('Account saved.')}catch(x){er(why(x))}finally{if(b)b.disabled=false}});
 
 /* ---------- start ---------- */
 {let h='';for(let i=0;i<7;i++)h+=`<i style="left:9px;top:${8+i*13.200}%"></i><i style="right:9px;top:${8+i*13.200}%"></i>`;document.querySelector('.bulbs').innerHTML=h}
-const start=async d=>{if(d?.year){year=d.year;$('yr').value=year}if(d?.route&&valid(d.route))route=d.route;gate('login');
+const start=async d=>{if(d?.year){year=d.year;$('yr').value=year}if(d?.route&&valid(d.route))route=d.route;if(d?.sh)Object.assign(sh,d.sh);gate('login');
  if(window.claude){const slow=setTimeout(()=>{if(!store)$('g-err').textContent='Still connecting to your saved numbers. Check your connection.'},10000);
   try{const[db,user,x]=await Promise.all(['db','user','downloads'].map(n=>claude.use(n).catch(()=>null)));dl=x;const id=await user?.id();if(db&&id){store=cloudStore(db,id);cloud=true}}catch{}clearTimeout(slow);$('g-err').textContent=''}
  store??=localStore();
- try{const sid=LS.get('chairledger.sid'),a=await timed(store.account());busy(false);if(a&&sid&&a.sid==sid){S.account=a;open_();if(d?.draft?.v&&S.members[d.draft.mid])weekDlg(d.draft.d,d.draft.mid,d.draft.v)}else if(!a)gate('create')}
+ try{const sid=LS.get('chairledger.sid'),a=await timed(store.account());busy(false);if(a&&sid&&a.sid==sid){S.account=a;open_();if(d?.draft?.v){const w=setInterval(()=>{if(S.members[d.draft.mid]&&(!cloud||ready.books)){clearInterval(w);need(()=>weekDlg(d.draft.d,d.draft.mid,d.draft.v))}},300);setTimeout(()=>clearInterval(w),15000)}}else if(!a)gate('create')}
  catch(x){busy(false);$('g-err').textContent='Your saved numbers could not be reached. Check your connection and try again.'}};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({year,route,draft}));hot?.ready?hot.ready(start):start(hot?.data);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({year,route,draft,sh:{mid:sh.mid,wd:sh.wd}}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
